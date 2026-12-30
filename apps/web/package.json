@@ -1,0 +1,26 @@
+{
+  "name": "@engineering-platform/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@engineering-platform/design-system": "workspace:*",
+    "@engineering-platform/project-schema": "workspace:*",
+    "@engineering-platform/api-contracts": "workspace:*",
+    "@engineering-platform/shared-types": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4.1",
+    "@tailwindcss/postcss": "^4.1"
+  }
+}
