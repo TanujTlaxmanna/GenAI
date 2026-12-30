@@ -1,16 +1,25 @@
 import type { MeshData } from '@engineering-platform/geometry-engine';
 import type { Pose } from '@engineering-platform/physics-engine';
-import type { CadSection } from './document';
+import type { CadFeature, CadSection } from './document';
+import type { ShapeInstruction } from '../../codeblocks-3d/src/program';
+import type { ExportFormat, ImportFormat } from './mesh-files';
 
 type SimulationFrame = { tick: number; poses: Pose[] };
 export type EngineRequest = { requestId: number } & (
   | { kind: 'geometry' | 'initialize'; section: CadSection }
   | { kind: 'step'; count: number }
+  | { kind: 'program'; program: unknown; limit: number }
+  | { kind: 'import'; bytes: ArrayBuffer; format: ImportFormat; units: 'mm' | 'in' | 'm'; name: string }
+  | { kind: 'manufacturing'; section: CadSection; format: ExportFormat | 'inspect' }
   | { kind: 'reset' }
 );
 export type EngineResponse = { requestId: number } & (
   | { kind: 'geometry'; meshes: MeshData[] }
   | { kind: 'frame'; frame: SimulationFrame }
+  | { kind: 'program'; instructions: ShapeInstruction[] }
+  | { kind: 'import'; feature: CadFeature }
+  | { kind: 'inspection'; report: { dimensions: number[]; triangleCount: number; volume: number } }
+  | { kind: 'export'; file: string | ArrayBuffer }
   | { kind: 'reset' }
   | { kind: 'error'; code: string; message: string }
 );
@@ -45,7 +54,7 @@ export function connectEngine() {
         const id = ++requestId;
         const timer = setTimeout(() => dispose(new Error('The CAD worker exceeded its time limit.')), 15_000);
         pending.set(id, { resolve, reject, timer });
-        worker.postMessage({ ...command, requestId: id });
+        worker.postMessage({ ...command, requestId: id }, command.kind === 'import' ? [command.bytes] : []);
       });
     },
     dispose,
