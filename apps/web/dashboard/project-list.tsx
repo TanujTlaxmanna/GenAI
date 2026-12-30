@@ -78,11 +78,14 @@ export function ProjectList({ dashboard = false }: { dashboard?: boolean }) {
     {data?.items.length === 0 && <section className="card"><h2>No projects here</h2>
       <p>{dashboard ? 'Create a project or import an existing project document.' : 'Try a different view or search.'}</p>
       {dashboard && <Link href="/templates">Browse project starting points</Link>}</section>}
-    {data && <ul className="grid">{(dashboard ? data.items.slice(0, 6) : data.items).map(project => <li className="card stack" key={project.id}>
+    {data && <ul className="grid">{(dashboard ? data.items.slice(0, 6) : data.items).map(project => <li className="card project-card" key={project.id}>
+      <span className="project-kind" data-kind={project.projectType}>{projectLabels[project.projectType]}</span>
       <div>{project.deletedAt ? <strong className="project-link">{project.title}</strong> :
         <Link className="project-link" href={'/projects/' + project.id + '/settings'}>{project.title}</Link>}
-        <p>{projectLabels[project.projectType]} · Revision {project.currentRevision}</p>
-        <p>{project.role === 'owner' ? 'Owned' : 'Shared with you'}</p>
+        <div className="project-card-meta">
+          <span>Revision {project.currentRevision}</span>
+          <span>{project.role === 'owner' ? 'Owned' : 'Shared with you'}</span>
+        </div>
       </div>
       {project.role === 'owner' && bucket !== 'active' && <Button tone="secondary" disabled={pending} onClick={() => void restore(project)}>Restore</Button>}
     </li>)}</ul>}

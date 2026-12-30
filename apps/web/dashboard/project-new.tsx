@@ -13,6 +13,7 @@ export function NewProject({ initialType }: { initialType: string | undefined })
   const session = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [kind, setKind] = useState(projectType.safeParse(initialType).data ?? '3d');
   const request = useRef<{ input: string; key: string }>(undefined);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,9 +40,12 @@ export function NewProject({ initialType }: { initialType: string | undefined })
     {error && <Notice error>{error}</Notice>}
     <form className="card stack" onSubmit={submit}>
       <label>Project name<input name="title" required maxLength={120} /></label>
-      <label>Project type<select name="type" defaultValue={projectType.safeParse(initialType).data ?? '3d'}>
+      <label>Project type<select name="type" value={kind} onChange={event => setKind(projectType.parse(event.target.value))}>
         {Object.entries(projectLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select></label>
+      </select>
+        <span className="field-help">{kind === 'embedded' ? 'Embedded projects can be saved now. Their editor is planned for a later checkpoint.'
+          : kind === 'combined' ? 'Open both CAD and Circuits from the same project settings.' : 'Open the editor from Project settings after creation.'}</span>
+      </label>
       <label>Description<textarea name="description" rows={3} maxLength={2000} /></label>
       <label>Import project JSON (optional)<input name="document" type="file" accept=".json,application/json" /></label>
       <div className="actions"><Button type="submit" disabled={busy}>{busy ? 'Creating…' : 'Create project'}</Button><Link href="/projects">Cancel</Link></div>

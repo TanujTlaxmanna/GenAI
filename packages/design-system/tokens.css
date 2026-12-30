@@ -1,36 +1,115 @@
 :root {
   color-scheme: light;
-  --paper: #f4f5ec;
-  --surface: #fffef9;
-  --ink: #192523;
-  --muted: #4f6058;
-  --line: #c8d2be;
-  --accent: #295243;
-  --accent-contrast: #fffef6;
-  --signal: #d6ec9c;
-  --danger: #8f382d;
-  --radius: .6rem;
-  --content: 74rem;
+  --paper: #f3f5fc;
+  --surface: #ffffff;
+  --surface-raised: #f7f8fd;
+  --ink: #181d33;
+  --muted: #535f7c;
+  --line: #d9dfef;
+  --line-strong: #bac4de;
+  --accent: #4436db;
+  --accent-hover: #3527ba;
+  --accent-contrast: #ffffff;
+  --accent-soft: #ebe8ff;
+  --mint: #08736a;
+  --mint-soft: #d9f8ec;
+  --rose: #9a2856;
+  --rose-soft: #ffe6f0;
+  --signal: #d7fa79;
+  --signal-ink: #243211;
+  --danger: #a02849;
+  --danger-soft: #fdebf1;
+  --danger-line: #edbed0;
+  --focus: #4235d6;
+  --radius: .8rem;
+  --card-radius: 1.05rem;
+  --content: 76rem;
+  --body-font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --shadow: 0 1px 2px #2634600d, 0 14px 40px #2634600b;
+  --color-surface: var(--surface);
+  --color-text-primary: var(--ink);
+  --color-text-muted: var(--muted);
+  --color-border: var(--line);
+  --color-circuits: var(--mint);
+  --color-danger: var(--danger);
+  --cad-canvas-bg: #eaf0ff;
+  --cad-grid-main: #7d8fcd;
+  --cad-grid-detail: #c1ccee;
+  --circuit-field: #eaf1fe;
+  --circuit-dot: #9aaed1;
+  --circuit-board: #f9fbff;
+  --circuit-board-edge: #a7b9d8;
+  --circuit-channel: #dfe8f8;
+  --circuit-board-ink: #425878;
+  --circuit-component: #202b4a;
+  --circuit-component-edge: #566a92;
+  --circuit-label: #1e3155;
+  --circuit-note: #774d10;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #111426;
+  --surface: #1a2038;
+  --surface-raised: #222943;
+  --ink: #f0f2ff;
+  --muted: #b4bedc;
+  --line: #343e62;
+  --line-strong: #535f89;
+  --accent: #a99bff;
+  --accent-hover: #c2b9ff;
+  --accent-contrast: #17113c;
+  --accent-soft: #302750;
+  --mint: #75e1c4;
+  --mint-soft: #1a3c3b;
+  --rose: #ffa9cf;
+  --rose-soft: #44283f;
+  --danger: #ffadc2;
+  --danger-soft: #422438;
+  --danger-line: #694156;
+  --focus: #c0b5ff;
+  --shadow: 0 1px 2px #06081944, 0 16px 42px #06081938;
+  --cad-canvas-bg: #181e39;
+  --cad-grid-main: #8796cf;
+  --cad-grid-detail: #3e4c77;
+  --circuit-field: #151e36;
+  --circuit-dot: #4e628d;
+  --circuit-board: #344766;
+  --circuit-board-edge: #7890ba;
+  --circuit-channel: #253654;
+  --circuit-board-ink: #e0eaff;
+  --circuit-component: #212e50;
+  --circuit-component-edge: #637bab;
+  --circuit-label: #e0eaff;
+  --circuit-note: #ffd98b;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
-a { color: var(--accent); text-underline-offset: .2em; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body-font); }
+a { color: var(--accent); text-underline-offset: .22em; }
 button, input, select, textarea { font: inherit; }
-input, select, textarea {
-  display: block; width: 100%; min-height: 2.75rem; padding: .45rem .65rem;
-  color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+input:not([type="radio"], [type="checkbox"]), select, textarea {
+  display: block; width: 100%; min-height: 2.875rem; padding: .55rem .75rem;
+  color: var(--ink); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius);
+}
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+input::file-selector-button {
+  margin-inline-end: .65rem; padding: .24rem .55rem; border: 0; border-radius: .42rem;
+  color: var(--accent); background: var(--accent-soft); font: inherit; font-weight: 650; cursor: pointer;
 }
 textarea { resize: vertical; }
-label { display: grid; gap: .35rem; min-width: 0; font-weight: 600; }
-:focus-visible { outline: .18rem solid #2365a7; outline-offset: .15rem; }
+label { display: grid; gap: .38rem; min-width: 0; font-weight: 650; font-size: .95rem; }
+:focus-visible { outline: .16rem solid var(--focus); outline-offset: .19rem; }
 .button {
-  display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem;
-  padding: .55rem .85rem; color: var(--accent-contrast); background: var(--accent);
-  border: 1px solid var(--accent); border-radius: var(--radius); text-decoration: none;
-  font-weight: 650; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.75rem;
+  padding: .55rem .95rem; color: var(--accent-contrast); background: var(--accent);
+  border: 1px solid var(--accent); border-radius: var(--radius); text-decoration: none; line-height: 1.25;
+  font-weight: 700; cursor: pointer; text-align: center;
 }
-.button-secondary { color: var(--accent); background: var(--surface); border-color: var(--line); }
-.button-danger { color: var(--danger); background: var(--surface); border-color: var(--line); }
+.button:not(.button-secondary, .button-danger):hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.button-secondary { color: var(--ink); background: var(--surface); border-color: var(--line-strong); }
+.button-secondary:hover:not(:disabled) { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.button-danger { color: var(--danger); background: var(--surface); border-color: var(--danger-line); }
+.button-danger:hover:not(:disabled) { background: var(--danger-soft); }
 .button:disabled { opacity: .55; cursor: not-allowed; }
-.notice { border: 1px solid var(--line); border-radius: var(--radius); padding: .65rem .85rem; background: #e8eedb; overflow-wrap: anywhere; }
-.notice-error { background: #fae9e3; color: #783125; border-color: #ebc0b5; }
+.notice { border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; color: var(--ink); background: var(--accent-soft); overflow-wrap: anywhere; }
+.notice-error { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-line); }

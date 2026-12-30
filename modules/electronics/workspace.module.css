@@ -4,9 +4,11 @@
   --muted: var(--color-text-muted, #596568);
   --border: var(--color-border, #d9e0de);
   --accent: var(--color-circuits, #08685d);
+  --accent-ink: var(--paper, #fff);
+  --canvas-bg: var(--circuit-field, #172629);
   --tint: color-mix(in srgb, var(--accent) 10%, var(--panel-bg));
   color: var(--panel-text);
-  font: 14px/1.45 Inter, system-ui, sans-serif;
+  font: 14px/1.45 var(--body-font, system-ui, sans-serif);
   max-width: 1600px;
   margin-inline: auto;
 }
@@ -54,7 +56,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  padding-block: 5px 20px;
+  padding: .75rem 0 1rem;
 }
 .header p { margin-top: 6px; color: var(--muted); font-size: 13px; }
 .headerActions, .tools, .actionGroup, .nudge, .segment, .zoom, .history {
@@ -63,14 +65,15 @@
   align-items: center;
   gap: 5px;
 }
-.headerActions .primary { background: var(--accent); border-color: var(--accent); color: white; }
+.headerActions .primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 730; }
 .headerActions .primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent), #000 14%); }
 .columns { display: grid; grid-template-columns: 218px minmax(0, 1fr) 250px; gap: 12px; align-items: start; }
 .catalogue, .properties, .editor {
   min-width: 0;
   background: var(--panel-bg);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--card-radius, 12px);
+  box-shadow: var(--shadow, none);
 }
 .catalogue, .properties { display: grid; gap: 12px; padding: 12px; }
 .partList { display: grid; gap: 6px; }
@@ -109,45 +112,45 @@
   overflow: auto;
   overscroll-behavior: contain;
   isolation: isolate;
-  scrollbar-color: #52716d #17272a;
-  color-scheme: dark;
-  background: #172629;
+  scrollbar-color: var(--circuit-dot, #52716d) var(--canvas-bg);
+  border-block: 1px solid var(--border);
+  background: var(--canvas-bg);
 }
 .diagram { display: block; height: auto; user-select: none; }
 .diagram[data-tool="pan"] { cursor: grab; }
 .diagram[data-tool="pan"]:active { cursor: grabbing; }
 .diagram[data-tool="junction"], .diagram[data-tool="route"] { cursor: crosshair; }
-.gridDot { fill: #486063; opacity: .65; }
-.boardBody { fill: #dce5de; stroke: #b6c7bd; stroke-width: 2; }
-.boardChannel { fill: #becbc3; }
-.boardTitle { fill: #b9d0cb; font: 11px ui-monospace, monospace; letter-spacing: .09em; }
-.boardMark { fill: #344949; font: 10px ui-monospace, monospace; pointer-events: none; }
+.gridDot { fill: var(--circuit-dot, #486063); opacity: .65; }
+.boardBody { fill: var(--circuit-board, #dce5de); stroke: var(--circuit-board-edge, #b6c7bd); stroke-width: 2; }
+.boardChannel { fill: var(--circuit-channel, #becbc3); }
+.boardTitle { fill: var(--circuit-label, #b9d0cb); font: 11px ui-monospace, monospace; letter-spacing: .09em; }
+.boardMark { fill: var(--circuit-board-ink, #344949); font: 10px ui-monospace, monospace; pointer-events: none; }
 .positiveRail { stroke: #cb8381; stroke-width: 1.5; pointer-events: none; }
 .negativeRail { stroke: #7d96bb; stroke-width: 1.5; pointer-events: none; }
 .hole, .pin, .junction { cursor: crosshair; }
 .socket { fill: #5a6d68; pointer-events: none; }
 .hole[data-active="true"] .socket, .hole:hover .socket { fill: #026d62; stroke: #a6f3df; stroke-width: 2; }
 .component { cursor: move; }
-.componentBody { fill: #243a3e; stroke: #4a6970; stroke-width: 1.4; }
-.component[data-selected="true"] .componentBody { fill: #254b49; stroke: #64c9ba; stroke-width: 2; }
+.componentBody { fill: var(--circuit-component, #243a3e); stroke: var(--circuit-component-edge, #4a6970); stroke-width: 1.4; }
+.component[data-selected="true"] .componentBody { fill: var(--circuit-component, #254b49); stroke: var(--accent, #64c9ba); stroke-width: 2; }
 .symbol { stroke: #e1f1ec; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.partRef { fill: #e7f3ef; font: 13px ui-monospace, monospace; pointer-events: none; paint-order: stroke; stroke: #1b2d30; stroke-width: 3; }
+.partRef { fill: var(--circuit-label, #e7f3ef); font: 13px ui-monospace, monospace; pointer-events: none; paint-order: stroke; stroke: var(--canvas-bg); stroke-width: 3; }
 .pinDot, .junction { stroke: #132b2c; fill: #b1d7cf; stroke-width: 2; }
 .pin:hover .pinDot, .pin[data-active="true"] .pinDot { fill: #6bd9c7; stroke: white; }
 .lead { stroke: #c8f0d8; stroke-width: 2.5; stroke-dasharray: 4 3; pointer-events: none; }
 .wire { cursor: pointer; }
 .wireTarget { stroke: transparent; fill: none; stroke-width: 14; pointer-events: stroke; }
 .diagram:not([data-tool="select"]) .wireTarget { pointer-events: none; }
-.wireLine { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.wireLine { filter: drop-shadow(0 0 1px #1b244a99); fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .netText, .noteText {
-  fill: #e4fff6;
+  fill: var(--circuit-label, #e4fff6);
   paint-order: stroke;
-  stroke: #172629;
+  stroke: var(--canvas-bg);
   stroke-width: 3px;
   font: 11px ui-monospace, monospace;
   cursor: pointer;
 }
-.noteText { fill: #ecc976; font-size: 13px; }
+.noteText { fill: var(--circuit-note, #ecc976); font-size: 13px; }
 
 .selection, .endpointTools, .objects, .checks, .annotationForm { display: grid; gap: 8px; border-top: 1px solid var(--border); padding-top: 11px; }
 .selection small { font: 12px ui-monospace, monospace; color: var(--accent); }
@@ -160,14 +163,14 @@
 .workspace .swatches button { min-height: 30px; width: 31px; border: 2px solid transparent; }
 .workspace .swatches button[aria-pressed="true"] { border-color: var(--panel-text); }
 .error, .notice { border-radius: 6px; padding: 8px; overflow-wrap: anywhere; font-size: 12px; }
-.error { color: #8b2c29; background: #fcece8; }
+.error { color: var(--danger, #8b2c29); background: var(--danger-soft, #fcece8); }
 .notice { color: var(--accent); background: var(--tint); }
 .count { font: 11px ui-monospace, monospace; }
 .checks ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .checks li { background: var(--tint); border-radius: 7px; padding: 8px; font-size: 12px; }
-.checks li[data-severity="error"] { color: #8b2c29; background: #fcece8; }
+.checks li[data-severity="error"] { color: var(--danger, #8b2c29); background: var(--danger-soft, #fcece8); }
 .checks li button { display: block; margin-top: 4px; }
-.loadFailure { color: #8b2c29; }
+.loadFailure { color: var(--danger, #8b2c29); }
 
 @media (max-width: 1170px) {
   .columns { grid-template-columns: minmax(168px, 195px) minmax(0, 1fr); }

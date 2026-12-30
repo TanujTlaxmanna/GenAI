@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Button, Notice } from '@engineering-platform/design-system';
 import { api, message, RequestError, type Session } from '../lib/api';
@@ -15,6 +15,7 @@ export function useSession() {
 
 export function StudioShell({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const path = usePathname();
   const [session, setSession] = useState<Session>();
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -46,7 +47,9 @@ export function StudioShell({ children }: { children: ReactNode }) {
   return <SessionContext.Provider value={session}>
     <div className="studio-strip"><div className="wrap studio-nav">
       <nav className="row" aria-label="Workspace">
-        <Link href="/dashboard">Dashboard</Link><Link href="/projects">Projects</Link><Link href="/settings/account">Account</Link>
+        <Link href="/dashboard" aria-current={path === '/dashboard' ? 'page' : undefined}>Dashboard</Link>
+        <Link href="/projects" aria-current={path.startsWith('/projects') || path.startsWith('/workspace/') ? 'page' : undefined}>Projects</Link>
+        <Link href="/settings/account" aria-current={path === '/settings/account' ? 'page' : undefined}>Account</Link>
       </nav>
       <Button tone="secondary" onClick={signOut} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</Button>
     </div></div>

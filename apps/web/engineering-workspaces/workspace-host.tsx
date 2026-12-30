@@ -127,7 +127,7 @@ export function WorkspaceHost({ projectId, editor }: { projectId: string; editor
   };
   return <section className="editor-page" aria-label={editorNames[editor] + ' project workspace'}>
     <div className="wrap editor-heading">
-      <div><h1>{project.title}</h1><p className="subtle" role="status">
+      <div><p className="editor-active">{editorNames[editor]}</p><h1>{project.title}</h1><p className="subtle" role="status">
         Saved revision {latest}{dirty ? ' · Unsaved changes' : ''}{canEdit ? '' : ' · Read-only'}
       </p></div>
       <div className="actions">
