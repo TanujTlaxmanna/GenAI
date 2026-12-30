@@ -1,5 +1,22 @@
 {
   "name": "engineering-platform",
   "version": "0.1.0",
-  "private": true
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm exec vitest run",
+    "build": "pnpm --filter @engineering-platform/web build",
+    "test:browser": "playwright test",
+    "db:migrate": "pnpm --filter @engineering-platform/database migrate",
+    "dev:api": "pnpm --filter @engineering-platform/api dev",
+    "dev:web": "pnpm --filter @engineering-platform/web dev"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@electric-sql/pglite": "0.3.15",
+    "@types/node": "^24",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
 }
