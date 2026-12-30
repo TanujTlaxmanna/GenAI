@@ -1,0 +1,9 @@
+{
+  "name": "@engineering-platform/physics-engine",
+  "private": true,
+  "type": "module",
+  "exports": "./src/simulation.ts",
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0"
+  }
+}

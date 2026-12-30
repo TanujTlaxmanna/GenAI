@@ -1,0 +1,31 @@
+{
+  "name": "@engineering-platform/cad-3d",
+  "private": true,
+  "type": "module",
+  "exports": "./src/CadWorkspace.tsx",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@engineering-platform/geometry-engine": "link:../geometry-engine",
+    "@engineering-platform/physics-engine": "link:../physics-engine",
+    "next": "16.5.3",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "three": "0.188.0",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.183",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

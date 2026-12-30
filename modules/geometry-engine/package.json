@@ -1,0 +1,9 @@
+{
+  "name": "@engineering-platform/geometry-engine",
+  "private": true,
+  "type": "module",
+  "exports": "./src/geometry.ts",
+  "dependencies": {
+    "manifold-3d": "4.0.0"
+  }
+}
