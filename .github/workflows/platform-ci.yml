@@ -48,9 +48,7 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm typecheck
       - run: pnpm test
-      - if: github.ref == 'refs/heads/test/gate1-combined'
-        run: pnpm --filter @engineering-platform/cad-3d test
-      - if: github.ref == 'refs/heads/test/gate1-combined'
-        run: pnpm --filter @engineering-platform/electronics test
+      - run: pnpm --filter @engineering-platform/cad-3d test
+      - run: pnpm --filter @engineering-platform/electronics test
       - run: pnpm build
       - run: pnpm test:browser

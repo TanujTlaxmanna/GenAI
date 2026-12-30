@@ -35,6 +35,6 @@ Set `PLATFORM_BROWSER_CHANNEL=chrome` to use a local Chrome installation. The te
 
 The browser test signs up, creates a combined project, adds a CAD box and circuit LED, and saves them from their mounted editors. It verifies that later saves preserve the other section, that a stale circuit write from a second tab leaves its local edits available, and that restoring the earlier combined revision restores both editors while retaining the later snapshot in history.
 
-For manual review, start the platform with the [local setup guide](../deployment/local-platform.md), create a combined project and open the editors from **Project settings**. This branch is for team validation. The three PRs remain open and the `integration` branch is unchanged pending approval.
+For manual review, start the platform with the [local setup guide](../deployment/local-platform.md), create a combined project and open the editors from **Project settings**. The three workstream PRs have merged into `integration`. The Gate 1 follow-up proposes the tested lockfile and editor wiring for team approval.
 
 Local verification passed: strict TypeScript, the production Next.js build, 29 platform/CAD/electronics tests, and three browser tests in Edge. The combined browser run used the production bundle and disposable PostgreSQL via PGlite.
