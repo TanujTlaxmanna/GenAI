@@ -24,7 +24,7 @@ type Props = {
 };
 
 type RenderMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
-const colors = [0x37b6a4, 0xe9a765, 0x7caaff, 0xc59ce8];
+const colors = [0x7165ff, 0x2fbb97, 0xef945b, 0xe154a4];
 
 export function Viewport(props: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -49,8 +49,26 @@ export function Viewport(props: Props) {
     renderer.domElement.setAttribute('aria-label', '3D model viewport');
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#18222c');
-    const grid = new THREE.GridHelper(240, 24, 0x658192, 0x344756);
+    function palette(name: string, fallback: string) {
+      return getComputedStyle(element).getPropertyValue(name).trim() || fallback;
+    }
+    function makeGrid() {
+      return new THREE.GridHelper(240, 24,
+        palette('--cad-grid-main', '#7d8fcd'), palette('--cad-grid-detail', '#c1ccee'));
+    }
+    const background = new THREE.Color(palette('--cad-canvas-bg', '#eaf0ff'));
+    scene.background = background;
+    let grid = makeGrid();
+    const themeObserver = new MutationObserver(() => {
+      background.set(palette('--cad-canvas-bg', '#eaf0ff'));
+      const next = makeGrid();
+      next.rotation.copy(grid.rotation);
+      scene.remove(grid);
+      grid.dispose();
+      grid = next;
+      scene.add(grid);
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     grid.rotation.x = Math.PI / 2;
     const axes = new THREE.AxesHelper(42);
     scene.add(grid, axes, new THREE.HemisphereLight(0xedf9ff, 0x687782, 2));
@@ -190,6 +208,7 @@ export function Viewport(props: Props) {
       refresh.current = undefined;
       renderer.setAnimationLoop(null);
       observer.disconnect();
+      themeObserver.disconnect();
       clear();
       grid.dispose();
       axes.dispose();

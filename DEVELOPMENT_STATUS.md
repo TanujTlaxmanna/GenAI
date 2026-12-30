@@ -1,23 +1,25 @@
 # Development status
 
-## Current state
+## Current checkpoint
 
-Checkpoint 1 independent core development. The team approved Checkpoint 0 and merged PRs #1, #2 and #3 into `integration` at `2b4e298`. Integration Gate 1 awaits module review, combined verification and team approval.
+Checkpoint 1 Gate 1 integration approved and merged. `integration` contains the Person 1, Person 2 and Person 3 foundations and the combined-editor follow-up at `dbad9fc`. The light/dark design refresh is in final Checkpoint 1 review. Checkpoint 2 requires explicit team authorization after the final test.
 
-| Owner | Branch | Progress |
-| --- | --- | --- |
-| Person 1 | `feature/person1-3d` | CAD and rigid-body foundation at `6697104`. Draft [PR #4](https://github.com/TanujTlaxmanna/GenAI/pull/4) remains open and paused. |
-| Person 2 | `feature/person2-electronics` | Remote electronics branch observed at `73e7665`. Person 2 owns its report and review. |
-| Person 3 | `feature/person3-platform` | Platform public site, responsive shell, private identity and projects, PostgreSQL schema, object storage boundary and CI foundation. See [platform report](docs/architecture/person3-checkpoint-1.md). |
+| Owner | Checkpoint 1 outcome |
+| --- | --- |
+| Person 1 · 3D CAD and physics | Interactive primitives, transforms, Boolean geometry and initial rigid-body simulation. [PR #4](https://github.com/TanujTlaxmanna/GenAI/pull/4) |
+| Person 2 · electronics | Breadboard, schematic, component catalogue, static electrical checks and portable circuit data. [PR #5](https://github.com/TanujTlaxmanna/GenAI/pull/5) |
+| Person 3 · platform | Public site, private identity and projects, PostgreSQL, conditional revisions, JSON storage boundary and CI. [PR #6](https://github.com/TanujTlaxmanna/GenAI/pull/6) |
 
-## Agreed baseline
+## Integration and verification
 
-Next.js and React, strict TypeScript, pnpm, Fastify and shared Zod contracts. PostgreSQL and Drizzle migration history own revisions and session state. S3-compatible private storage owns blobs. Engineering sections are independently versioned and saves preserve untouched sections. Authored CAD is right-handed Z-up in millimetres, with SI at the simulation boundary. The independent module branches keep their assigned ownership.
+- The team reviewed and approved [PR #7](https://github.com/TanujTlaxmanna/GenAI/pull/7) outside GitHub and confirmed approval before merging.
+- The merged platform hosts both editors. The save API preserves other sections, rejects stale writes and restores both sections together. The combined-project flow passed automated PostgreSQL/Chrome verification and the user's local walkthrough. [Gate 1 PR checks](https://github.com/TanujTlaxmanna/GenAI/actions/runs/52762297632) · [Post-merge integration CI](https://github.com/TanujTlaxmanna/GenAI/actions/runs/52764537923)
+- The final appearance review covers the public site, accounts, dashboard, projects and both engineering editors. [Final test checklist](docs/testing/checkpoint-1-final.md)
 
-## Gate 1 open work
+## Open items and Checkpoint 2 preparation
 
-- Person 3 coordinates shared CI and runs the combined test plan after team review. Configure GitHub branch protections and required checks with team approval.
-- Mount the Person 1 and Person 2 editors and verify that authenticated saves and restores preserve both module sections. Review the shared mount, permissions, conflict recovery and PCB handoff with both owners.
-- Verify the configured object store on a target test service. Validate migration and checks against PostgreSQL 16 CI.
-- Reconcile the separately referenced product master prompt when supplied. The repository currently contains the three workstream proposals and the Checkpoint 0 shared contracts.
-- Next approved milestone is Integration Gate 1. Checkpoint 2 requires all reports, a successful integration and explicit team approval.
+- Review the refreshed UI in light and dark, verify the combined-project flow once more and approve any appearance follow-up before integrating it.
+- Keep one shared pnpm workspace and lockfile. Rebase each workstream from the approved integration baseline and keep changes on its assigned branch.
+- Coordinate project, asset, electronics-to-CAD and AI interfaces with the assigned owners before implementing dependent Checkpoint 2 features. Reconcile the separate product master prompt when it is available.
+- Current reference behavior uses explicit saves and JSON asset storage. Debounced client autosave and live S3 provider verification remain open. No new community, AI, classroom, hardware or advanced simulation features have begun.
+- Enable branch protection on main and integration once the team has independent GitHub reviewer access. The repository currently has one direct write-capable account.

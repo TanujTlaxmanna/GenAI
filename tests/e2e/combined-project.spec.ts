@@ -12,6 +12,7 @@ async function readRevision(page: Page, projectId: string, revision: number) {
 
 test('saves both editors through PostgreSQL, rejects a stale write and restores both sections', async ({ page, context }) => {
   test.setTimeout(150_000);
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/auth/sign-up');
   const username = 'gate1_' + randomUUID().slice(0, 8);
   await page.getByLabel('Display name').fill('Gate 1 Tester');
@@ -31,12 +32,20 @@ test('saves both editors through PostgreSQL, rejects a stale write and restores 
   await expect(page.getByLabel('3D model viewport')).toBeVisible();
   await page.getByRole('button', { name: 'Box', exact: true }).click();
   await expect(page.getByRole('checkbox', { name: 'Box 1' })).toBeChecked();
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('checkbox', { name: 'Box 1' })).toBeChecked();
+  await expect(revisionStatus(page)).toContainText('Unsaved changes');
   await page.getByRole('button', { name: 'Save project' }).click();
   await expect(revisionStatus(page)).toHaveText('Saved revision 2');
 
   await page.getByRole('link', { name: 'Open Circuits' }).click();
   await page.getByRole('complementary', { name: 'Component catalogue' }).getByRole('button', { name: /^Red LED/ }).click();
   await expect(page.getByRole('button', { name: 'D1 · Red LED' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  await expect(page.getByRole('button', { name: 'D1 · Red LED' })).toBeVisible();
+  await expect(revisionStatus(page)).toContainText('Unsaved changes');
   await page.getByRole('button', { name: 'Save circuit' }).click();
   await expect(revisionStatus(page)).toHaveText('Saved revision 3');
   const firstCombined = await readRevision(page, projectId, 3);

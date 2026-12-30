@@ -24,7 +24,7 @@ Example JSON for step 4:
 
 The API serializes saves in PostgreSQL, validates versions and preserves sections the request did not change. Edits to a newer unsupported section fail with `VERSION_MISMATCH`. Browser writes require the exact same Origin and the `X-CSRF-Token` from `GET /api/v1/auth/me`. The browser session cookie identifies the actor. Use a new `Idempotency-Key` for each logical project creation or upload intent and reuse it for retries of that request.
 
-The module mount and debounced client autosave wiring are Gate 1 work. The platform shell is available on Person 3's branch and the editors are available on their owners' branches. Integration needs combined-project fixtures and approval before bringing the branches together.
+The platform mounts both editors on integration through the Gate 1 follow-up. The verified combined-project workflow uses explicit saves and keeps unsaved edits available on revision conflicts. Debounced client autosave remains pending.
 
 ## Verified and pending surfaces
 
