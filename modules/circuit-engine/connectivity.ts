@@ -230,6 +230,9 @@ export function analyzeCircuit(circuit: Circuit): CircuitAnalysis {
         });
       }
     }
+    if (part.simulation.model === 'low' || part.simulation.model === 'high' || part.simulation.model === 'clock') {
+      hasSupply = true;
+    }
     if (part.symbol !== 'source') continue;
     hasSupply = true;
     const positive = pinNet('plus');

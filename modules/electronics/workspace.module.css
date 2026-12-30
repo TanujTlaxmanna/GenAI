@@ -65,6 +65,10 @@
   align-items: center;
   gap: 5px;
 }
+.featureTabs { margin-block: 0 12px; }
+.workspace [hidden] { display: none; }
+.logicMark { stroke: none; fill: currentColor; font: 9px ui-monospace, monospace; }
+.symbol .logicMark { fill: #e1f1ec; }
 .headerActions .primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 730; }
 .headerActions .primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent), #000 14%); }
 .columns { display: grid; grid-template-columns: 218px minmax(0, 1fr) 250px; gap: 12px; align-items: start; }

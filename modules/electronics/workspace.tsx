@@ -12,8 +12,12 @@ import {
 import {
   endpointKey, newCircuit, type Circuit, type Diagnostic, type Endpoint, type Point, type Pose, type View,
 } from '../circuit-engine/types';
+import type { CompileAdapter } from '../firmware-compiler/jobs';
 import { Diagram, PartSymbol, type Tool } from './diagram';
+import { download } from './download';
+import { FirmwarePanel } from './firmware-panel';
 import { makePatch, maximumFileBytes, parseCircuitFile, readSection, serializeCircuitFile, wireColors } from './section';
+import { CircuitSimulationPanel } from './simulation-panel';
 import styles from './workspace.module.css';
 
 export interface ElectronicsWorkspaceProps {
@@ -32,6 +36,7 @@ export interface ElectronicsWorkspaceProps {
     getAssetUrl?: (assetId: string) => Promise<string>;
   };
   aiAdapter?: { requestProposal: (input: unknown) => Promise<unknown> };
+  compileAdapter?: CompileAdapter;
   onDirtyChange?: (isDirty: boolean) => void;
   onDiagnostics?: (diagnostics: Diagnostic[]) => void;
 }
@@ -54,15 +59,6 @@ const roundPoint = ({ x, y }: Point) => ({
 });
 const readableError = (error: unknown, fallback: string) => error instanceof Error ? error.message : fallback;
 
-function download(filename: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 export function ElectronicsWorkspace(props: ElectronicsWorkspaceProps) {
   const initial = useMemo(() => {
     try {
@@ -76,7 +72,7 @@ export function ElectronicsWorkspace(props: ElectronicsWorkspaceProps) {
   return <Editor key={props.projectId} {...props} initial={initial.circuit} />;
 }
 
-function Editor({ initial, revision: startRevision, accessRole, deviceTier, capabilities, saveAdapter,
+function Editor({ projectId, initial, revision: startRevision, accessRole, deviceTier, capabilities, saveAdapter, compileAdapter,
   onDiagnostics, onDirtyChange }: ElectronicsWorkspaceProps & { initial: Circuit }) {
   const [history, setHistory] = useState<History>({ past: [], present: initial, future: [] });
   const [saved, setSaved] = useState(initial);
@@ -97,6 +93,8 @@ function Editor({ initial, revision: startRevision, accessRole, deviceTier, capa
   const [annotationPoint, setAnnotationPoint] = useState<Point>({ x: 48, y: 154 });
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [pane, setPane] = useState<'circuit' | 'simulation' | 'firmware'>('circuit');
+  const [firmwareOpened, openFirmware] = useState(false);
   const clipboard = useRef<Circuit['components'][number] | null>(null);
 
   const circuit = history.present;
@@ -310,6 +308,7 @@ function Editor({ initial, revision: startRevision, accessRole, deviceTier, capa
   }
 
   function keyboard(event: KeyboardEvent<HTMLElement>) {
+    if (pane !== 'circuit') return;
     const target = event.target as HTMLElement;
     if (target.closest('input, textarea, select, [contenteditable]')) return;
     const key = event.key.toLowerCase();
@@ -355,7 +354,7 @@ function Editor({ initial, revision: startRevision, accessRole, deviceTier, capa
         <h1>Circuit workspace</h1>
         <p>Revision {revision} <span aria-hidden="true">·</span> {canEdit ? dirty ? 'Unsaved changes' : 'Saved' : 'View only'}</p>
       </div>
-      <div className={styles.headerActions}>
+      <div className={styles.headerActions} hidden={pane !== 'circuit'}>
         {canEdit && <>
           <input ref={file} type="file" accept=".json,application/json" hidden onChange={async event => {
             const picked = event.currentTarget.files?.[0];
@@ -380,7 +379,17 @@ function Editor({ initial, revision: startRevision, accessRole, deviceTier, capa
       </div>
     </header>
 
-    <div className={styles.columns}>
+    <div className={styles.segment + ' ' + styles.featureTabs} aria-label="Electronics tool">
+      <button type="button" aria-pressed={pane === 'circuit'} onClick={() => setPane('circuit')}>Circuit</button>
+      <button type="button" aria-pressed={pane === 'simulation'} onClick={() => setPane('simulation')}>Simulation</button>
+      <button type="button" aria-pressed={pane === 'firmware'} onClick={() => { openFirmware(true); setPane('firmware'); }}>Firmware</button>
+    </div>
+    {pane === 'simulation' && <CircuitSimulationPanel circuit={circuit} revision={revision} analysis={analysis}
+      canSimulate={capabilities.canSimulate} canExport={capabilities.canExport} />}
+    {firmwareOpened && <div hidden={pane !== 'firmware'}><FirmwarePanel projectId={projectId} revision={revision}
+      deviceTier={deviceTier} canEdit={canEdit} canExport={capabilities.canExport} canSimulate={capabilities.canSimulate}
+      compileAdapter={compileAdapter} /></div>}
+    <div className={styles.columns} hidden={pane !== 'circuit'}>
       <aside className={styles.catalogue} aria-label="Component catalogue">
         <h2>Components</h2>
         <input type="search" aria-label="Search components" placeholder="Search components" value={query}

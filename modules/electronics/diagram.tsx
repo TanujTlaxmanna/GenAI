@@ -11,6 +11,10 @@ import styles from './workspace.module.css';
 export type Tool = 'select' | 'wire' | 'seat' | 'junction' | 'route' | 'pan';
 
 export function pinPosition(part: Part, pinIndex: number): Point {
+  if (part.symbol === 'logic') {
+    if (part.pins[pinIndex]?.role === 'logic-out') return { x: 35, y: 0 };
+    return { x: -35, y: (pinIndex - (part.pins.length - 2) / 2) * 15 };
+  }
   return { x: part.pins.length === 1 || pinIndex === 0 ? -32 : 32, y: 0 };
 }
 
@@ -18,6 +22,17 @@ export function PartSymbol({ part }: { part: Part }) {
   switch (part.symbol) {
     case 'resistor':
       return <path d="M-32 0h10l4-8 7 16 7-16 7 16 7-16 7 16 5-8h10" />;
+    case 'capacitor':
+      return <path d="M-32 0H-5 M-5-13V13 M5-13V13 M5 0H32" />;
+    case 'logic':
+      return <g>
+        <rect x="-22" y="-21" width="44" height="42" rx="4" />
+        {part.pins.map((pin, index) => {
+          const { x, y } = pinPosition(part, index);
+          return <path key={pin.id} d={'M ' + x + ' ' + y + ' H ' + (x < 0 ? -22 : 22)} />;
+        })}
+        <text className={styles.logicMark} x="0" y="4" textAnchor="middle">{part.simulation.model?.toUpperCase()}</text>
+      </g>;
     case 'led':
     case 'diode':
       return <g>
@@ -74,7 +89,8 @@ export function Diagram({ circuit, analysis, view, selected, tool, pending, zoom
     part.pins.forEach((pin, index) => {
       const offset = pinPosition(part, index);
       positions.set(endpointKey({ kind: 'pin', instanceId: component.id, pinId: pin.id }),
-        { x: at.x + offset.x * Math.cos(angle), y: at.y + offset.x * Math.sin(angle) });
+        { x: at.x + offset.x * Math.cos(angle) - offset.y * Math.sin(angle),
+          y: at.y + offset.x * Math.sin(angle) + offset.y * Math.cos(angle) });
     });
   }
 

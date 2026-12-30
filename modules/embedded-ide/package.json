@@ -1,0 +1,7 @@
+{
+  "name": "@engineering-platform/embedded-ide",
+  "private": true,
+  "type": "module",
+  "dependencies": { "monaco-editor": "0.55.1", "react": "19.2.7" },
+  "devDependencies": { "@types/react": "^19.2.0" }
+}

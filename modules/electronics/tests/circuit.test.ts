@@ -20,7 +20,8 @@ describe('catalogue revisions', () => {
     expect(searchCatalogue('yageo 52-1k')).toEqual([resistor]);
     expect(searchCatalogue('led', 'Passive components')).toEqual([]);
     expect(catalogue.every(part => part.verification === 'ideal-model' || part.datasheet?.startsWith('https://'))).toBe(true);
-    expect(catalogue.every(part => part.simulation.status === 'planned')).toBe(true);
+    expect(catalogue.every(part => !!part.simulation.limitation)).toBe(true);
+    expect(resistor.simulation.model).toBe('resistor');
   });
 });
 

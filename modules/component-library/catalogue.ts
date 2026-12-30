@@ -9,9 +9,12 @@ export type Pin = {
   id: string;
   name: string;
   pad: string | null;
-  role: 'passive' | 'positive' | 'negative' | 'anode' | 'cathode' | 'ground';
+  role: 'passive' | 'positive' | 'negative' | 'anode' | 'cathode' | 'ground' | 'logic-in' | 'logic-out';
   required: boolean;
 };
+
+export type LogicModel = 'low' | 'high' | 'clock' | 'not' | 'and' | 'or' | 'xor' | 'nand' | 'nor' | 'mux' | 'dff';
+export type SimulationModel = 'resistor' | 'capacitor' | 'voltage' | 'ground' | 'signal-diode' | 'red-led' | LogicModel;
 
 export type Part = {
   id: string;
@@ -24,14 +27,15 @@ export type Part = {
   description: string;
   package: string | null;
   prefix: string;
-  symbol: 'resistor' | 'led' | 'diode' | 'source' | 'ground';
+  symbol: 'resistor' | 'capacitor' | 'led' | 'diode' | 'source' | 'ground' | 'logic';
   pins: readonly Pin[];
   parameters: Readonly<Record<string, { label: string; unit: string; defaultValue: number }>>;
   electricalSpecifications: readonly { quantity: string; value: number; unit: string; conditions: string; source: string }[];
   compatibleBoards: readonly string[];
   requiredLibraries: readonly string[];
   verification: 'datasheet-reviewed' | 'ideal-model';
-  simulation: { status: 'planned'; model: null; limitation: string };
+  simulation: { status: 'planned'; model: null; limitation: string } |
+    { status: 'available'; model: SimulationModel; limitation: string };
 };
 
 const passivePins: readonly Pin[] = [
@@ -48,10 +52,26 @@ const ledDatasheet = 'https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID
 const diodeDatasheet = 'https://assets.nexperia.com/documents/data-sheet/1N4148_1N4448.pdf';
 
 const revision = '1.0.0';
-const noSimulation = {
-  status: 'planned', model: null, limitation: 'Catalogue placement and static connectivity only.',
-} as const;
 const noBoardRequirements = { compatibleBoards: [], requiredLibraries: [] } as const;
+
+function model(model: SimulationModel, limitation: string): Part['simulation'] {
+  return { status: 'available', model, limitation };
+}
+
+function logic(modelName: LogicModel, name: string, inputs: readonly string[], description: string): Part {
+  return {
+    id: 'ideal-logic-' + modelName, revision, name,
+    category: modelName === 'low' || modelName === 'high' || modelName === 'clock' ? 'Power and energy' : 'Integrated circuits',
+    manufacturer: null, partNumber: null, datasheet: null, description, package: null,
+    prefix: 'U', symbol: 'logic', pins: [
+      ...inputs.map(name => ({ id: name.toLowerCase(), name, role: 'logic-in' as const, pad: null, required: true })),
+      { id: 'q', name: 'Q', pad: null, role: 'logic-out', required: false },
+    ],
+    parameters: modelName === 'clock' ? { frequency: { label: 'Frequency', unit: 'Hz', defaultValue: 100 } } : {},
+    electricalSpecifications: [], verification: 'ideal-model', ...noBoardRequirements,
+    simulation: model(modelName, 'Four-state logic with ideal timing. No voltage, propagation delay or physical package model.'),
+  };
+}
 
 export const catalogue: readonly Part[] = [
   {
@@ -61,7 +81,7 @@ export const catalogue: readonly Part[] = [
     package: 'Axial through-hole', prefix: 'R', symbol: 'resistor', pins: passivePins,
     parameters: { resistance: { label: 'Resistance', unit: 'Ω', defaultValue: 1000 } },
     electricalSpecifications: [{ quantity: 'Nominal resistance', value: 1000, unit: 'Ω', conditions: '1K ordering code', source: resistorDatasheet }],
-    verification: 'datasheet-reviewed', simulation: noSimulation, ...noBoardRequirements,
+    verification: 'datasheet-reviewed', simulation: model('resistor', 'Ideal resistance. No temperature or tolerance model.'), ...noBoardRequirements,
   },
   {
     id: 'kingbright-wp7113id', revision, name: 'Red LED', category: 'Outputs and actuators',
@@ -69,7 +89,7 @@ export const catalogue: readonly Part[] = [
     description: 'Red diffused through-hole indicator. The package drawing identifies anode and cathode.',
     package: 'T-1¾ (5 mm)', prefix: 'D', symbol: 'led', pins: diodePins,
     parameters: {}, electricalSpecifications: [],
-    verification: 'datasheet-reviewed', simulation: noSimulation, ...noBoardRequirements,
+    verification: 'datasheet-reviewed', simulation: model('red-led', 'Simplified generic red LED, not a WP7113ID device fit.'), ...noBoardRequirements,
   },
   {
     id: 'nexperia-1n4148', revision, name: 'Signal diode', category: 'Active components',
@@ -77,7 +97,7 @@ export const catalogue: readonly Part[] = [
     description: 'Axial high-speed switching diode with a marked cathode.',
     package: 'SOD27 (DO-35)', prefix: 'D', symbol: 'diode', pins: diodePins,
     parameters: {}, electricalSpecifications: [],
-    verification: 'datasheet-reviewed', simulation: noSimulation, ...noBoardRequirements,
+    verification: 'datasheet-reviewed', simulation: model('signal-diode', 'Simplified generic signal diode, not a 1N4148 device fit.'), ...noBoardRequirements,
   },
   {
     id: 'ideal-dc-source', revision, name: 'DC voltage source', category: 'Power and energy',
@@ -90,7 +110,7 @@ export const catalogue: readonly Part[] = [
     ],
     parameters: { voltage: { label: 'DC voltage', unit: 'V', defaultValue: 5 } },
     electricalSpecifications: [],
-    verification: 'ideal-model', simulation: noSimulation, ...noBoardRequirements,
+    verification: 'ideal-model', simulation: model('voltage', 'Ideal source. No current limit or internal resistance.'), ...noBoardRequirements,
   },
   {
     id: 'reference-ground', revision, name: 'Ground', category: 'Power and energy',
@@ -99,8 +119,27 @@ export const catalogue: readonly Part[] = [
     package: null, prefix: 'GND', symbol: 'ground',
     pins: [{ id: 'gnd', name: 'Ground', pad: null, role: 'ground', required: true }],
     parameters: {}, electricalSpecifications: [],
-    verification: 'ideal-model', simulation: noSimulation, ...noBoardRequirements,
+    verification: 'ideal-model', simulation: model('ground', 'Common absolute voltage reference.'), ...noBoardRequirements,
   },
+  {
+    id: 'ideal-capacitor', revision, name: 'Capacitor', category: 'Passive components',
+    manufacturer: null, partNumber: null, datasheet: null, description: 'Ideal nonpolarized capacitor.',
+    package: null, prefix: 'C', symbol: 'capacitor', pins: passivePins,
+    parameters: { capacitance: { label: 'Capacitance', unit: 'µF', defaultValue: 1 } },
+    electricalSpecifications: [], verification: 'ideal-model', ...noBoardRequirements,
+    simulation: model('capacitor', 'Ideal capacitance. Transient analysis starts discharged.'),
+  },
+  logic('low', 'Logic low', [], 'Constant logic 0.'),
+  logic('high', 'Logic high', [], 'Constant logic 1.'),
+  logic('clock', 'Logic clock', [], 'Periodic square-wave switching source.'),
+  logic('not', 'NOT gate', ['A'], 'Inverts one input.'),
+  logic('and', 'AND gate', ['A', 'B'], 'High only when both inputs are high.'),
+  logic('or', 'OR gate', ['A', 'B'], 'High when either input is high.'),
+  logic('xor', 'XOR gate', ['A', 'B'], 'High when known inputs differ.'),
+  logic('nand', 'NAND gate', ['A', 'B'], 'Inverts the AND result.'),
+  logic('nor', 'NOR gate', ['A', 'B'], 'Inverts the OR result.'),
+  logic('mux', '2:1 multiplexer', ['A', 'B', 'S'], 'Selects A or B via the select pin.'),
+  logic('dff', 'D flip-flop', ['D', 'CLK'], 'Samples the data input on a rising clock edge.'),
 ];
 
 export function getPart(id: string, revision: string): Part | undefined {
