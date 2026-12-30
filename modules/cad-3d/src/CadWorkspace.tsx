@@ -4,26 +4,31 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Euler, Quaternion } from 'three';
 import type { BooleanOperation, MeshData, Primitive, Transform, Vec3 } from '@engineering-platform/geometry-engine';
 import type { Pose } from '@engineering-platform/physics-engine';
+import { AdvancedTools } from './advanced-tools';
+import type { CadAIAdapter } from './ai-proposal';
+import type { ExportFormat, ImportFormat } from './mesh-files';
 import { Viewport } from './Viewport';
 import { connectEngine } from './engine';
 import {
-  emptySection, newBoolean, newPrimitive, readSection, removeFeature, revisionPatch, roots,
+  emptySection, newBoolean, newPrimitive, primitiveNames, profileSchema, readSection, removeFeature, revisionPatch, roots,
   type CadData, type CadFeature, type CadSection,
 } from './document';
 import './workspace.css';
 
 type WorkspaceProps = {
+  projectId?: string;
+  aiAdapter?: CadAIAdapter;
   initialSectionData?: unknown;
   revision: number;
   accessRole: 'owner' | 'editor' | 'viewer';
-  capabilities: { canEdit: boolean; canSimulate: boolean; hasWebGL2: boolean };
+  capabilities: { canEdit: boolean; canSimulate: boolean; hasWebGL2: boolean; canExport?: boolean; canUseAI?: boolean };
   saveAdapter?: { saveRevision: (patch: unknown, expectedRevision: number) => Promise<{ revision: number }> };
   onDirtyChange?: (dirty: boolean) => void;
   onDiagnostics?: (diagnostics: { message: string }[]) => void;
   fileControls?: boolean;
 };
 
-const shapes: Primitive[] = ['box', 'sphere', 'cylinder', 'cone'];
+const shapes = primitiveNames;
 const operations: BooleanOperation[] = ['union', 'subtract', 'intersect'];
 const degrees = 180 / Math.PI;
 const gridStep = 5;
@@ -54,6 +59,20 @@ function VectorFields({ label, value, onChange }: { label: string; value: Vec3; 
   ))}</div>;
 }
 
+function ProfileField({ points, onChange }: { points: [number, number][]; onChange: (points: [number, number][]) => void }) {
+  const [text, setText] = useState(JSON.stringify(points));
+  const [error, setError] = useState(false);
+  useEffect(() => setText(JSON.stringify(points)), [points]);
+  return <div className="cad-actions"><label className="cad-field">Profile points<textarea rows={2} maxLength={4096}
+    value={text} onChange={event => { setText(event.target.value); setError(false); }} /></label>
+    <button type="button" onClick={() => {
+      try { onChange(profileSchema.parse(JSON.parse(text))); setError(false); }
+      catch { setError(true); }
+    }}>Update profile</button>
+    {error && <p role="alert">Enter at least three valid coordinate pairs.</p>}
+  </div>;
+}
+
 export function CadWorkspace(props: WorkspaceProps) {
   const initial = useMemo(() => {
     try {
@@ -65,6 +84,7 @@ export function CadWorkspace(props: WorkspaceProps) {
   const [saved, setSaved] = useState(initial.section);
   const [revision, setRevision] = useState(props.revision);
   const [meshes, setMeshes] = useState<MeshData[]>([]);
+  const [proposal, setProposal] = useState<{ section: CadSection; meshes: MeshData[]; source: string; details: string[]; ids: string[] }>();
   const [selected, setSelected] = useState<string[]>([]);
   const [projection, setProjection] = useState<'perspective' | 'orthographic'>('perspective');
   const [mode, setMode] = useState<'translate' | 'rotate' | 'scale'>('translate');
@@ -104,8 +124,10 @@ export function CadWorkspace(props: WorkspaceProps) {
         if (!canceled) { editInFlight.current = false; setBusy(false); }
       });
     }
-    return () => { canceled = true; worker.dispose(); };
+    return () => { canceled = true; if (engine.current === worker) engine.current = undefined; worker.dispose(); };
   }, [initial]);
+  const liveWorkspace = useRef({ section, editable, proposal });
+  useEffect(() => { liveWorkspace.current = { section, editable, proposal }; }, [section, editable, proposal]);
   useEffect(() => { props.onDirtyChange?.(dirty); }, [dirty, props.onDirtyChange]);
   useEffect(() => { if (message) props.onDiagnostics?.([{ message }]); }, [message, props.onDiagnostics]);
 
@@ -115,7 +137,7 @@ export function CadWorkspace(props: WorkspaceProps) {
   }
 
   async function evaluate(candidate: CadSection, nextSelected: string[], history: 'edit' | 'undo' | 'redo') {
-    if (!editable || editInFlight.current || stepInFlight.current || !engine.current) return;
+    if (!editable || proposal || editInFlight.current || stepInFlight.current || !engine.current) return;
     editInFlight.current = true;
     setBusy(true);
     setMessage('');
@@ -240,13 +262,76 @@ export function CadWorkspace(props: WorkspaceProps) {
     void engine.current?.send({ kind: 'reset' }).catch(error => setMessage(asMessage(error)));
   }
 
-  function download() {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(section, null, 2)], { type: 'application/json' }));
+  function downloadFile(data: string | ArrayBuffer, name: string) {
+    const url = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'cad-section.json';
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function importFile(file: File, units: 'mm' | 'in' | 'm') {
+    if (!engine.current || !editable || proposal || editInFlight.current || stepInFlight.current) return;
+    const format = file.name.split('.').at(-1)?.toLowerCase() as ImportFormat;
+    if (!['stl', 'obj', 'glb', 'gltf', 'svg', '3mf'].includes(format)) throw new Error('Choose an STL, OBJ, GLB, glTF, 3MF or SVG polygon file.');
+    if (file.size > 512 * 1024) throw new Error('The import exceeds 512 KiB.');
+    editInFlight.current = true;
+    setBusy(true);
+    let feature: CadFeature;
+    try {
+      const reply = await engine.current.send({ kind: 'import', bytes: await file.arrayBuffer(), format, units,
+        name: file.name.slice(0, -(format.length + 1)).trim().slice(0, 80) || 'Imported geometry' });
+      if (reply.kind !== 'import') throw new Error('Invalid import result.');
+      feature = reply.feature;
+    } finally { editInFlight.current = false; setBusy(false); }
+    await evaluate({ ...section, data: { ...section.data, features: [...section.data.features, feature] } }, [feature.id], 'edit');
+  }
+
+  async function exportFile(format: ExportFormat) {
+    if (!engine.current) throw new Error('Wait for the geometry worker.');
+    const reply = await engine.current.send({ kind: 'manufacturing', section, format });
+    if (reply.kind !== 'export') throw new Error('Invalid export result.');
+    downloadFile(reply.file, 'engineering-model.' + format);
+  }
+
+  async function inspect() {
+    if (!engine.current) throw new Error('Wait for the geometry worker.');
+    const reply = await engine.current.send({ kind: 'manufacturing', section, format: 'inspect' });
+    if (reply.kind !== 'inspection') throw new Error('Invalid inspection result.');
+    return reply.report;
+  }
+
+  async function previewProgram(program: unknown, source: string, details: string[] = []) {
+    const worker = engine.current;
+    const live = liveWorkspace.current;
+    if (live.section !== section || !live.editable || live.proposal) throw new Error('The active workspace changed. Request a new preview.');
+    if (!worker || editInFlight.current || stepInFlight.current) throw new Error('Wait for the active CAD operation before previewing.');
+    editInFlight.current = true;
+    setBusy(true);
+    setMessage('');
+    try {
+      const compiled = await worker.send({ kind: 'program', program, limit: Math.min(48, 64 - section.data.features.length) });
+      if (compiled.kind !== 'program' || !compiled.instructions.length) throw new Error('The program did not generate any shapes.');
+      const additions = compiled.instructions.map(({ shape, position, degrees: angles, scale, color, size }, index) => {
+        const rotation = new Quaternion().setFromEuler(new Euler(...angles.map(angle => angle / degrees) as Vec3)).toArray();
+        return { ...newPrimitive(shape, section.data.features.length + index), size, color, transform: { position, rotation, scale } };
+      });
+      const candidate = readSection({ ...section, data: { ...section.data, features: [...section.data.features, ...additions] } });
+      const evaluated = await worker.send({ kind: 'geometry', section: candidate });
+      if (evaluated.kind !== 'geometry') throw new Error('The proposal geometry could not be evaluated.');
+      setProposal({ section: candidate, meshes: evaluated.meshes, source, details, ids: additions.map(item => item.id) });
+    } finally { editInFlight.current = false; setBusy(false); }
+  }
+
+  function applyProposal() {
+    if (!proposal || !editable || editInFlight.current) return;
+    setUndo(previous => [...previous.slice(-49), section]);
+    setRedo([]);
+    setSection(proposal.section);
+    setMeshes(proposal.meshes);
+    setSelected(proposal.ids);
+    setProposal(undefined);
   }
 
   async function load(file: File) {
@@ -256,8 +341,8 @@ export function CadWorkspace(props: WorkspaceProps) {
     } catch (error) { setMessage(asMessage(error)); }
   }
 
-  const controlsDisabled = !ready || !editable || busy;
-  const canSimulate = ready && !initial.error && props.capabilities.canSimulate && features.length > 0 && !busy;
+  const controlsDisabled = !ready || !editable || busy || !!proposal;
+  const canSimulate = ready && !initial.error && props.capabilities.canSimulate && features.length > 0 && !busy && !proposal;
   const activePose = frame?.poses.find(pose => pose.id === active?.id);
   let inspector: ReactNode;
   if (active) {
@@ -275,6 +360,18 @@ export function CadWorkspace(props: WorkspaceProps) {
       <VectorFields label="Scale" value={transform.scale} onChange={scale => applyTransform(active.id, { ...transform, scale })} />
       {active.kind === 'primitive' && <VectorFields label="Size" value={active.size}
         onChange={size => update(active.id, feature => ({ ...feature, size }))} />}
+      {active.kind === 'extrude' && <Field label="Extrusion height (mm)" value={active.height}
+        onChange={height => update(active.id, feature => ({ ...feature, height }))} />}
+      {active.kind === 'revolve' && <Field label="Revolve sweep (degrees)" value={active.degrees}
+        onChange={degrees => update(active.id, feature => ({ ...feature, degrees }))} />}
+      {(active.kind === 'extrude' || active.kind === 'revolve') && <ProfileField key={active.id} points={active.profile}
+        onChange={profile => update(active.id, feature => ({ ...feature, profile }))} />}
+      {active.kind === 'pattern' && <div className="cad-vector">
+        <Field label="Pattern count" value={active.count} onChange={count => update(active.id, feature => ({ ...feature, count }))} />
+        <Field label="Pattern step" value={active.spacing} onChange={spacing => update(active.id, feature => ({ ...feature, spacing }))} />
+      </div>}
+      <label className="cad-field">Object color<input type="color" value={active.color ?? '#7165ff'}
+        onChange={event => update(active.id, feature => ({ ...feature, color: event.target.value }))} /></label>
       <label><input type="checkbox" checked={body.fixed}
         onChange={event => update(active.id, feature => ({ ...feature, body: { ...body, fixed: event.target.checked } }))} /> Fixed body</label>
       <div className="cad-vector">
@@ -295,10 +392,18 @@ export function CadWorkspace(props: WorkspaceProps) {
         <button disabled={controlsDisabled || !redo.length} onClick={() => void evaluate(redo.at(-1)!, [], 'redo')}>Redo</button>
         {props.saveAdapter && <button className="cad-primary" disabled={controlsDisabled || !dirty || saving}
           onClick={() => void save()}>{saving ? 'Saving…' : 'Save project'}</button>}
-        {props.fileControls && <button disabled={!!initial.error} onClick={download}>Download CAD section</button>}
+        {props.fileControls && <button disabled={!!initial.error} onClick={() => downloadFile(JSON.stringify(section, null, 2), 'cad-section.json')}>Download CAD section</button>}
       </div>
     </header>
     {message && <p className="cad-feedback" role="alert">{message}</p>}
+    {proposal && <div className="cad-proposal" role="region" aria-label="Model proposal">
+      <strong>{proposal.source} preview · {proposal.ids.length} new shapes</strong>
+      {proposal.details.length > 0 && <ul>{proposal.details.map((detail, index) => <li key={index}>{detail}</li>)}</ul>}
+      <div className="cad-actions">
+        <button type="button" onClick={applyProposal} disabled={!editable}>Apply preview</button>
+        <button type="button" onClick={() => setProposal(undefined)}>Discard preview</button>
+      </div>
+    </div>}
     <div className="cad-layout">
       <div className="cad-stage">
         <div className="cad-toolbar">
@@ -315,7 +420,7 @@ export function CadWorkspace(props: WorkspaceProps) {
           <label><input type="checkbox" checked={snap} onChange={event => setSnap(event.target.checked)} /> Snap</label>
         </div>
         {props.capabilities.hasWebGL2
-          ? <Viewport features={features} meshes={meshes} selected={selected} poses={frame?.poses} projection={projection} workplane={workplane}
+          ? <Viewport features={proposal ? roots(proposal.section.data) : features} meshes={proposal?.meshes ?? meshes} selected={proposal?.ids ?? selected} poses={frame?.poses} projection={projection} workplane={workplane}
               mode={mode} snap={snap} editable={!controlsDisabled} onSelect={select} onTransform={applyTransform} onError={setMessage} />
           : <p className="cad-help">WebGL2 is unavailable. Use the object list and numeric controls.</p>}
         <p className="cad-help">{workplane} workplane · Z up · mm · Drag to orbit, right-drag to pan, scroll or pinch to zoom.</p>
@@ -356,5 +461,10 @@ export function CadWorkspace(props: WorkspaceProps) {
         </section>
       </aside>
     </div>
+    <AdvancedTools data={section.data} features={features} selected={selected} disabled={controlsDisabled}
+      exportAllowed={editable && !proposal && (props.capabilities.canExport ?? true)}
+      edit={edit} preview={previewProgram} importFile={importFile} inspect={inspect} exportFile={exportFile} download={downloadFile}
+      requestContext={{ projectId: props.projectId, revision }}
+      aiAdapter={props.capabilities.canUseAI ? props.aiAdapter : undefined} />
   </div>;
 }

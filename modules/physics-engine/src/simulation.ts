@@ -1,4 +1,6 @@
 import Rapier from '@dimforge/rapier3d-compat';
+import { buildJoints, type JointInput } from './joints';
+export type { JointInput } from './joints';
 
 type Vector = [number, number, number];
 type Rotation = [number, number, number, number];
@@ -19,7 +21,7 @@ export const STEP_SECONDS = 1 / 120;
 const MM_PER_METRE = 1000;
 let initialization: Promise<void> | undefined;
 
-export async function createSimulation(inputs: readonly BodyInput[]) {
+export async function createSimulation(inputs: readonly BodyInput[], joints: readonly JointInput[] = []) {
   await (initialization ??= Rapier.init().catch(error => {
     initialization = undefined;
     throw error;
@@ -39,8 +41,9 @@ export async function createSimulation(inputs: readonly BodyInput[]) {
       if (!collider) throw new Error('A body has invalid convex geometry.');
       world.createCollider(collider.setMass(input.massKg)
         .setFriction(input.friction).setRestitution(input.restitution), body);
-      return { id: input.id, body };
+      return { id: input.id, input, body };
     });
+    buildJoints(world, joints, new Map(bodies.map(body => [body.id, body])));
     let tick = 0;
     return {
       snapshot() {

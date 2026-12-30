@@ -90,6 +90,7 @@ export function Viewport(props: Props) {
     gizmo.setSize(0.8);
     scene.add(gizmo.getHelper());
     const objects = new Map<string, RenderMesh>();
+    const initialColors = new Map<string, number>();
     let displayed: MeshData[] | undefined;
     let suppressPick = false;
     let start: [number, number] | undefined;
@@ -119,6 +120,7 @@ export function Viewport(props: Props) {
         mesh.material.dispose();
       }
       objects.clear();
+      initialColors.clear();
     }
 
     function update() {
@@ -147,6 +149,7 @@ export function Viewport(props: Props) {
           mesh.userData.id = model.id;
           scene.add(mesh);
           objects.set(model.id, mesh);
+          initialColors.set(model.id, colors[index % colors.length]);
         }
       }
       for (const feature of features) {
@@ -158,6 +161,7 @@ export function Viewport(props: Props) {
           mesh.quaternion.fromArray(pose?.rotation ?? feature.transform.rotation);
           mesh.scale.fromArray(feature.transform.scale);
         }
+        mesh.material.color.set(feature.color ?? initialColors.get(feature.id) ?? colors[0]);
         mesh.material.emissive.setHex(selected.includes(feature.id) ? 0x254b50 : 0x000000);
       }
       gizmo.setMode(mode);

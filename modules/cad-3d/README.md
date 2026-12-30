@@ -7,10 +7,8 @@ This Checkpoint 1 module provides the browser CAD editor, its revision adapter a
 Use Node.js 24 and pnpm 11. Run these commands from the repository root.
 
 ```powershell
-pnpm --dir modules/geometry-engine install --frozen-lockfile --ignore-scripts
-pnpm --dir modules/physics-engine install --frozen-lockfile --ignore-scripts
-pnpm --dir modules/cad-3d install --frozen-lockfile --ignore-scripts
-pnpm --dir modules/cad-3d dev
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm --filter @engineering-platform/cad-3d dev
 ```
 
 Open the localhost URL printed by Next.js. Use **Download CAD section** and **Open CAD section** to round-trip the versioned JSON locally. The preview has no platform account or server persistence.
@@ -48,3 +46,15 @@ pnpm --dir modules/cad-3d test:browser
 ```
 
 Set `CAD_BROWSER_CHANNEL=msedge` to use installed Microsoft Edge. The Vitest suite checks section validation, Boolean volumes and physical trajectories. Playwright exercises the actual browser worker, CAD editing and simulation, and JSON save and restore at a phone viewport width. See [the checkpoint report](CHECKPOINT-1.md) for gate dependencies.
+
+## Checkpoint 2 tools
+
+The **Parametric modeling** panel creates closed XY extrusions and radius/Z revolutions. Edit the profile points and height or sweep in the inspector. Patterns and mirrors keep the source in the feature graph. Pattern spacing is in millimetres along X or degrees around world Z.
+
+Use **3D Codeblocks** to build a bounded block program, preview real geometry and apply it as one undoable edit. Switch to the program's generated JSON to inspect or download it. The integrated project persists resulting features in the CAD section. [Codeblocks program guide](../codeblocks-3d/README.md)
+
+The **Import, export and 3D printing** panel handles STL, OBJ, embedded glTF/GLB and the single-mesh 3MF subset. SVG exchanges a single polygon or source profile. Choose source units for STL, OBJ and SVG. Print inspection, STL and 3MF union the visible solids before handoff. The 3MF prototype follows the core package conventions. [3MF core format](https://github.com/3MFConsortium/spec_core)
+
+Use **Mechanical joints** with two supported primitive roots and at least one dynamic body. The solver uses 1/120-second steps and converts authored millimetres to metres. The panel offers fixed, ball, hinge, slider, spring and velocity-driven motor constraints. [Rapier joints](https://rapier.rs/docs/user_guides/javascript/joint_constraints/)
+
+The optional AI preview takes a host-provided proposal adapter and validates the versioned block program before using the geometry worker. A reviewer explicitly applies the geometry. The production provider and separate Codeblocks persistence need the shared host work at Gate 2. [Checkpoint 2 report](CHECKPOINT-2.md)

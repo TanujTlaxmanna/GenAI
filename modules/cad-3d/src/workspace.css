@@ -78,3 +78,23 @@
   .cad-canvas { height: 45vh; min-height: 250px; }
   .cad-workspace button, .cad-workspace select { min-height: 44px; }
 }
+
+.cad-advanced { padding: .9rem; border-top: 1px solid var(--cad-line); }
+.cad-advanced > details { border: 1px solid var(--cad-line); border-radius: .6rem; margin-block: .5rem; }
+.cad-advanced summary { padding: .65rem .8rem; cursor: pointer; font-weight: 700; }
+.cad-advanced-panel { display: grid; gap: .65rem; margin: 0; padding: .7rem .8rem .85rem; border: 0; }
+.cad-advanced fieldset { min-width: 0; margin: 0; border: 0; }
+.cad-advanced textarea, .cad-field textarea, .cad-block input:not([type="color"]) {
+  width: 100%; min-width: 0; border-radius: .45rem; border: 1px solid var(--cad-line);
+  background: var(--cad-chrome); color: var(--cad-text); padding: .35rem .55rem;
+}
+.cad-advanced-panel .cad-field { max-width: 36rem; }
+.cad-advanced-panel .cad-vector { max-width: 30rem; }
+.cad-proposal { display: grid; gap: .4rem; padding: .7rem 1rem; background: var(--cad-active); }
+.cad-block-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.cad-block, .cad-advanced fieldset.cad-block {
+  display: grid; gap: .4rem; padding: .6rem; margin: .3rem 0; border: 1px solid var(--cad-line);
+  border-radius: .5rem; background: var(--cad-chrome);
+}
+.cad-block-sequence > .cad-actions { margin-block: .45rem; }
+.cad-generated { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow: auto; }

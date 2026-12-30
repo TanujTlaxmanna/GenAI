@@ -1,0 +1,31 @@
+import { expect, test } from '@playwright/test';
+
+test('builds a profile, previews blocks without editing and exports a real STL', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await page.getByText('Parametric modeling', { exact: true }).click();
+  await page.getByRole('button', { name: 'Add profile solid' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Extrusion' })).toBeChecked();
+  await expect(page.getByRole('spinbutton', { name: 'Extrusion height (mm)' })).toHaveValue('8');
+  await page.getByText('3D Codeblocks', { exact: true }).click();
+  await page.getByRole('button', { name: 'Add block', exact: true }).click();
+  await page.getByRole('button', { name: 'Preview blocks' }).click();
+  const proposal = page.getByRole('region', { name: 'Model proposal' });
+  await expect(proposal).toContainText('1 new shapes');
+  await expect(page.getByRole('checkbox', { name: 'Box 2' })).toHaveCount(0);
+  await proposal.getByRole('button', { name: 'Apply preview' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Box 2' })).toBeChecked();
+  await page.getByText('Import, export and 3D printing', { exact: true }).click();
+  await page.getByRole('button', { name: 'Inspect print mesh' }).click();
+  await expect(page.getByText('Edge and winding checks passed.', { exact: false })).toBeVisible();
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export STL' }).click();
+  const file = await downloaded;
+  expect(file.suggestedFilename()).toBe('engineering-model.stl');
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+  const bytes = Buffer.concat(chunks);
+  expect(bytes.length).toBe(84 + bytes.readUInt32LE(80) * 50);
+  expect(bytes.readUInt32LE(80)).toBeGreaterThan(0);
+});
