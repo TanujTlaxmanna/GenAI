@@ -2,7 +2,7 @@ import type { ErrorResponse, Result } from '@engineering-platform/api-contracts'
 import type { ProjectType } from '@engineering-platform/project-schema';
 import type { PlatformRole, ProjectRole } from '@engineering-platform/shared-types';
 
-export type Account = { id: string; email: string; username: string; displayName: string; isMinorAccount: boolean };
+export type Account = { id: string; email: string; username: string; displayName: string; isMinorAccount: boolean; privacySettings: { publicProfile: boolean } };
 export type Session = { user: Account; csrfToken: string; roles: PlatformRole[] };
 export type Project = {
   id: string; title: string; description: string; projectType: ProjectType; role: ProjectRole;

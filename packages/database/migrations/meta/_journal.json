@@ -8,6 +8,13 @@
       "when": 1798632556619,
       "tag": "0000_wise_skreet",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798657648677,
+      "tag": "0001_checkpoint2_platform",
+      "breakpoints": true
     }
   ]
 }

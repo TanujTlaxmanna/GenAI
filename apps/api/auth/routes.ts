@@ -4,9 +4,10 @@ import type { FastifyInstance } from 'fastify';
 import { loginBody, profilePatch, registerBody } from '@engineering-platform/api-contracts';
 import { userRoles, users } from '@engineering-platform/database';
 import { ApiError, parse, result, type Database } from '../http';
+import { studentEnrollment } from '../community/policy';
 import { hashPassword, publicUserColumns, verifyPassword, type Sessions } from './session';
 
-export async function identityRoutes(app: FastifyInstance, db: Database, sessions: Sessions) {
+export async function identityRoutes(app: FastifyInstance, db: Database, sessions: Sessions, hasAIProvider: boolean) {
   const strictLimit = { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } };
   const dummyHash = await hashPassword(randomBytes(32).toString('base64url'));
 
@@ -34,7 +35,8 @@ export async function identityRoutes(app: FastifyInstance, db: Database, session
   });
   app.get('/api/v1/auth/me', async (request, reply) => {
     const { user, roles, csrfToken } = await sessions.actor(request);
-    return result(reply, { user, roles, csrfToken, featureFlags: { ai: false, community: false, education: false } });
+    const ai = hasAIProvider && !user.isMinorAccount && (await studentEnrollment(db, user.id, true)).length === 0;
+    return result(reply, { user, roles, csrfToken, featureFlags: { ai, community: true, education: true } });
   });
   app.post('/api/v1/auth/logout', async (request, reply) => {
     await sessions.close(request, reply);
@@ -47,7 +49,11 @@ export async function identityRoutes(app: FastifyInstance, db: Database, session
   app.get('/api/v1/users/me', async (request, reply) => result(reply, (await sessions.actor(request)).user));
   app.patch('/api/v1/users/me', async (request, reply) => {
     const { user } = await sessions.actor(request, true);
-    const patch = parse(profilePatch, request.body);
+    const { publicProfile, displayName } = parse(profilePatch, request.body);
+    if (publicProfile && (user.isMinorAccount || (await studentEnrollment(db, user.id)).length)) {
+      throw new ApiError(403, 'FORBIDDEN', 'A public profile is unavailable for this account.');
+    }
+    const patch = { displayName, ...(publicProfile === undefined ? {} : { privacySettings: { publicProfile } }) };
     const [updated] = await db.update(users).set({ ...patch, updatedAt: new Date() })
       .where(eq(users.id, user.id)).returning(publicUserColumns);
     return result(reply, updated);

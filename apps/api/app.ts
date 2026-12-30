@@ -6,12 +6,17 @@ import { sql } from 'drizzle-orm';
 import { identityRoutes } from './auth/routes';
 import { sessionService } from './auth/session';
 import { platformOpenApi } from './openapi';
+import { aiRoutes } from './ai/routes';
+import type { AIProviderAdapter } from '../../modules/ai-orchestration/provider.mjs';
+import { communityRoutes } from './community/routes';
+import { educationRoutes } from './education/routes';
+import { notificationRoutes } from './notifications/routes';
 import { projectRoutes } from './projects/routes';
 import { assetRoutes } from './projects/assets';
 import type { AssetStore } from './projects/storage';
 import { ApiError, result, type Database } from './http';
 
-export async function createApp(options: { db: Database; origin: string; store?: AssetStore; logger?: boolean }) {
+export async function createApp(options: { db: Database; origin: string; store?: AssetStore; logger?: boolean; aiProvider?: AIProviderAdapter }) {
   const origin = new URL(options.origin);
   if (origin.origin !== options.origin || (origin.protocol !== 'https:' &&
       (origin.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(origin.hostname)))) {
@@ -72,8 +77,12 @@ export async function createApp(options: { db: Database; origin: string; store?:
   } }));
 
   const sessions = sessionService(options.db, origin.protocol === 'https:');
-  await identityRoutes(app, options.db, sessions);
+  await identityRoutes(app, options.db, sessions, Boolean(options.aiProvider));
   projectRoutes(app, options.db, sessions);
+  communityRoutes(app, options.db, sessions);
+  educationRoutes(app, options.db, sessions);
+  notificationRoutes(app, options.db, sessions);
+  aiRoutes(app, options.db, sessions, options.aiProvider);
   assetRoutes(app, options.db, sessions, options.store);
   app.get('/api/v1/openapi.json', async () => platformOpenApi(origin.protocol === 'https:'));
   app.get('/health/live', async (_request, reply) => result(reply, { status: 'live' }));

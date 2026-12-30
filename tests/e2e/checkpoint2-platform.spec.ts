@@ -1,0 +1,53 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test } from '@playwright/test';
+
+test('publish a project from the mobile workspace and open it in the public gallery', async ({ page, browser }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('/auth/sign-up');
+  const username = 'gate2_' + randomUUID().slice(0, 8);
+  const title = 'Gate 2 design ' + username;
+  await page.getByLabel('Display name').fill('Community tester');
+  await page.getByLabel('Username').fill(username);
+  await page.getByLabel('Email').fill(username + '@example.test');
+  await page.getByLabel('Password').fill('A separate fixture 2026!');
+  await page.getByLabel('Age group').selectOption('18plus');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await page.getByRole('link', { name: 'New project' }).click();
+  await page.getByLabel('Project name').fill(title);
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.getByRole('button', { name: 'Publish publicly' }).click();
+  await page.getByLabel('Tags (comma separated)').fill('e2e');
+  await page.getByRole('button', { name: 'Confirm publishing' }).click();
+  await expect(page.getByText('Revision published.', { exact: true })).toBeVisible();
+  const publication = page.getByRole('link', { name: 'View published project' });
+  const relativeHref = await publication.getAttribute('href');
+  expect(relativeHref).toMatch(/^\/gallery\//);
+  const origin = new URL(page.url()).origin;
+  const guest = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+  try {
+    await guest.goto(origin + '/gallery');
+    await guest.getByLabel('Search projects').fill(title);
+    await guest.getByRole('button', { name: 'Apply filters' }).click();
+    await guest.getByRole('link', { name: title }).click();
+    await expect(guest).toHaveURL(origin + relativeHref);
+    await expect(guest.getByRole('heading', { name: title })).toBeVisible();
+    await expect(guest.getByText('Published revision 1', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'Make private' }).click();
+    await expect(page.getByText('Project is private.', { exact: true })).toBeVisible();
+    await guest.reload();
+    await expect(guest.getByText('Published project not found.')).toBeVisible();
+  } finally { await guest.close(); }
+  await page.getByRole('link', { name: 'AI assistant' }).click();
+  await expect(page.getByText('AI is unavailable for this account or environment.')).toBeVisible();
+  await page.getByRole('link', { name: 'Classrooms', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Classrooms', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Join classroom' })).toBeVisible();
+  await page.getByRole('link', { name: 'Notifications', exact: true }).click();
+  await expect(page.getByText('No notifications yet.')).toBeVisible();
+  const toggle = page.getByRole('button', { name: /dark mode/i });
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

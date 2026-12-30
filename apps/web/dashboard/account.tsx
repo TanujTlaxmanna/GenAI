@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Button, Notice } from '@engineering-platform/design-system';
@@ -19,9 +20,10 @@ export function AccountSettings() {
   }
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const displayName = new FormData(event.currentTarget).get('displayName');
+    const fields = new FormData(event.currentTarget);
+    const displayName = fields.get('displayName');
     void act(async () => {
-      setProfile(await api<Account>('/users/me', { method: 'PATCH', csrf: csrfToken, body: { displayName } }));
+      setProfile(await api<Account>('/users/me', { method: 'PATCH', csrf: csrfToken, body: { displayName, ...(!profile.isMinorAccount ? { publicProfile: fields.has('publicProfile') } : {}) } }));
       setStatus('Profile saved.');
     });
   }
@@ -32,6 +34,9 @@ export function AccountSettings() {
       <h2>Profile</h2>
       <p>{profile.email} · @{profile.username}</p>
       <label>Display name<input name="displayName" required maxLength={80} defaultValue={profile.displayName} /></label>
+      {!profile.isMinorAccount && <label className="check-field"><input type="checkbox" name="publicProfile"
+        defaultChecked={profile.privacySettings.publicProfile} /> Make my creator profile public</label>}
+      {profile.privacySettings.publicProfile && <Link href={'/community/creators/' + profile.username}>View creator profile</Link>}
       <p>Role: {roles.map(role => role.replaceAll('_', ' ')).join(', ')}</p>
       <Button type="submit" disabled={busy}>Save profile</Button>
     </form>
