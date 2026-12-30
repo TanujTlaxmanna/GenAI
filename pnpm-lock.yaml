@@ -160,8 +160,23 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0))
 
+  modules/circuit-simulation:
+    dependencies:
+      avr8js:
+        specifier: 0.21.1
+        version: 0.21.1
+
   modules/electronics:
     dependencies:
+      '@engineering-platform/circuit-simulation':
+        specifier: workspace:*
+        version: link:../circuit-simulation
+      '@engineering-platform/embedded-ide':
+        specifier: workspace:*
+        version: link:../embedded-ide
+      '@engineering-platform/firmware-compiler':
+        specifier: workspace:*
+        version: link:../firmware-compiler
       next:
         specifier: 16.5.3
         version: 16.5.3(@playwright/test@1.58.2)(@types/node@24.19.5)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -196,6 +211,21 @@ importers:
       vitest:
         specifier: ^4.0.0
         version: 4.1.12(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0))
+
+  modules/embedded-ide:
+    dependencies:
+      monaco-editor:
+        specifier: 0.55.1
+        version: 0.55.1
+      react:
+        specifier: 19.2.7
+        version: 19.2.7
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+
+  modules/firmware-compiler: {}
 
   modules/geometry-engine:
     dependencies:
@@ -1509,6 +1539,9 @@ packages:
   '@types/three@0.183.1':
     resolution: {integrity: sha512-f2Pu5Hrepfgavttdye3PsH5RWyY/AvdZQwIVhrc4uNtvF7nOWJacQKcoVJn0S4f0yYbmAE6AR+ve7xDcuYtMGw==}
 
+  '@types/trusted-types@2.0.7':
+    resolution: {integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==}
+
   '@types/webxr@0.5.24':
     resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
 
@@ -1580,6 +1613,10 @@ packages:
     resolution: {integrity: sha512-kNOjDqAh7px0XWNI+4QbzoiR/nTkHAWNud2uvnJquD1/x5a7EQZMJT0AczqK0Qn67oY/TTQ1LbUKajZpp3I9tQ==}
     engines: {node: '>=8.0.0'}
 
+  avr8js@0.21.1:
+    resolution: {integrity: sha512-lS1vPaB0gB2GXoPrHFQOUG/5CRORjvnmjbs8SiPZdJpt4HkV0+v6HnNeXxo/X9lPqumqphls2Qyql8zsw9rBaw==}
+    engines: {node: '>= 20.19.0', npm: '>= 10.0.0'}
+
   avvio@9.3.1:
     resolution: {integrity: sha512-QyTKW61/qlba+cUQBm/sT9X8lri4UdomqSDwCnrnj1IvLVDRRiXRkz4CgBRWB+/cmfC7SK5WQc8T1vSdGvaUcQ==}
 
@@ -1634,6 +1671,9 @@ packages:
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
+
+  dompurify@3.2.7:
+    resolution: {integrity: sha512-WhL/YuveyGXJaerVlMYGWhvQswa7myDG17P7Vu65EWC05o8vfeNbvNf4d/BOvH99+ZW+LlQsc1GDKMa1vNK6dw==}
 
   drizzle-kit@0.31.9:
     resolution: {integrity: sha512-GViD3IgsXn7trFyBUUHyTFBpH/FsHTxYJ66qdbVggxef4UBPHRYxQaRzYLTuekYnk9i5FIEL9pbBIwMqX/Uwrg==}
@@ -1924,8 +1964,16 @@ packages:
   manifold-3d@4.0.0:
     resolution: {integrity: sha512-6N7Deai6HFLLBGp/wUiXgnj3FqWyRi0+H3iLKXM2IjnDjzQmSZnr2UgpR0iKNskxdWAj3R0Uh1sstOKi5rwv0w==}
 
+  marked@14.0.0:
+    resolution: {integrity: sha512-uIj4+faQ+MgHgwUW1l2PsPglZLOLOT1uErt06dAPtx2kjteLAkbsd/0FiYg/MGS+i7ZKLb7w2WClxHkzOOuryQ==}
+    engines: {node: '>= 18'}
+    hasBin: true
+
   meshoptimizer@1.0.1:
     resolution: {integrity: sha512-Vix+QlA1YYT3FwmBBZ+49cE5y/b+pRrcXKqGpS5ouh33d3lSp2PoTpCw19E0cKDFWalembrHnIaZetf27a+W2g==}
+
+  monaco-editor@0.55.1:
+    resolution: {integrity: sha512-jz4x+TJNFHwHtwuV9vA9rMujcZRb0CEilTEwG2rRSpe/A7Jdkuj8xPKttCgOh+v/lkHy7HsZ64oj+q3xoAFl9A==}
 
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
@@ -3339,6 +3387,9 @@ snapshots:
       fflate: 0.8.4
       meshoptimizer: 1.0.1
 
+  '@types/trusted-types@2.0.7':
+    optional: true
+
   '@types/webxr@0.5.24': {}
 
   '@vitest/expect@4.1.12':
@@ -3412,6 +3463,8 @@ snapshots:
 
   atomic-sleep@1.0.0: {}
 
+  avr8js@0.21.1: {}
+
   avvio@9.3.1:
     dependencies:
       '@fastify/error': 4.3.0
@@ -3444,6 +3497,10 @@ snapshots:
   dequal@2.0.3: {}
 
   detect-libc@2.1.2: {}
+
+  dompurify@3.2.7:
+    optionalDependencies:
+      '@types/trusted-types': 2.0.7
 
   drizzle-kit@0.31.9:
     dependencies:
@@ -3708,7 +3765,14 @@ snapshots:
 
   manifold-3d@4.0.0: {}
 
+  marked@14.0.0: {}
+
   meshoptimizer@1.0.1: {}
+
+  monaco-editor@0.55.1:
+    dependencies:
+      dompurify: 3.2.7
+      marked: 14.0.0
 
   ms@2.1.3: {}
 

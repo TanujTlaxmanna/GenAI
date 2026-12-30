@@ -1,0 +1,6 @@
+{
+  "name": "@engineering-platform/circuit-simulation",
+  "private": true,
+  "type": "module",
+  "dependencies": { "avr8js": "0.21.1" }
+}

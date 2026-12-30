@@ -1,10 +1,12 @@
 # Electronics workspace
 
+Checkpoint 2 adds the [simulation and firmware tools](../circuit-simulation/README.md). The standalone preview exposes analog and digital runs, the waveform controls, the Uno sketch editor and the browser emulator. Install dependencies with the shared root lockfile as described in that guide.
+
 Checkpoint 1 supplies the circuit editor, component catalogue, breadboard topology, shared electrical graph, schematic, static checks and initial persistence. The preview starts with an empty circuit. Its saves use real IndexedDB transactions and remain in the current browser profile.
 
 ## Run and verify
 
-Use Node.js 24 and pnpm 11.25 or a compatible version. From `modules/electronics` run `pnpm install --frozen-lockfile` and `pnpm dev`. Open the loopback URL printed by Next.js. The preview routes live in this module and are independent of the production route host.
+Use Node.js 24 and pnpm 11.25. From the repository root run `pnpm install --frozen-lockfile --ignore-scripts`. Then run `pnpm dev` from `modules/electronics` and open the loopback URL printed by Next.js. The preview routes live in this module.
 
 | Command | Coverage |
 | --- | --- |
@@ -45,4 +47,4 @@ The editor accepts `canEdit` and `canExport`. A viewer never receives edit or sa
 - Kingbright WP7113ID package and diode polarity. [Kingbright datasheet](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf)
 - Nexperia 1N4148 package and diode polarity. [Nexperia datasheet](https://assets.nexperia.com/documents/data-sheet/1N4148_1N4448.pdf)
 
-The ideal DC source and ground are schematic primitives. Component placement and pin seating use schematic pin identities and generic breadboard holes. They do not certify package pitch or physical fit. Phone editing provides catalogue access, basic edit controls and scrollable diagrams. Full catalogue, analog/digital simulation, firmware, hardware and PCB work belong to later checkpoints. The separate product master prompt and its Module 5 inventory remain unavailable for reconciliation.
+The ideal DC source and ground are schematic primitives. Component placement and pin seating use schematic pin identities and generic breadboard holes. Physical package fit remains outside this model. Phone editing provides catalogue access, basic edit controls and scrollable diagrams. Full catalogue coverage, physical device integration and PCB work belong to later checkpoints. The separate product master prompt and its Module 5 inventory remain unavailable for reconciliation.

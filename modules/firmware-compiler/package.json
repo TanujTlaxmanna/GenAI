@@ -1,0 +1,5 @@
+{
+  "name": "@engineering-platform/firmware-compiler",
+  "private": true,
+  "type": "module"
+}

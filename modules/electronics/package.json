@@ -11,6 +11,9 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@engineering-platform/circuit-simulation": "workspace:*",
+    "@engineering-platform/embedded-ide": "workspace:*",
+    "@engineering-platform/firmware-compiler": "workspace:*",
     "next": "^16.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

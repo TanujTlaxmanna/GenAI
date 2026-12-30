@@ -43,7 +43,7 @@ export default function PreviewPage() {
     <ElectronicsWorkspace projectId={project.projectId} revision={project.revision}
       initialSectionData={project.sections.electronics} accessRole="owner" deviceTier={deviceTier} saveAdapter={adapter}
       capabilities={{
-        canEdit: true, canExport: true, canSimulate: false, canUseAI: false,
+        canEdit: true, canExport: true, canSimulate: true, canUseAI: false,
         hasWebGL2: false, hasWebGPU: false, hasWebSerial: false,
       }} />
   </main>;
