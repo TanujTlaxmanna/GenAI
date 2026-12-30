@@ -5,7 +5,7 @@
   "packageManager": "pnpm@11.25.0",
   "scripts": {
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm exec vitest run",
+    "test": "pnpm exec vitest run --config vitest.platform.config.mts",
     "build": "pnpm --filter @engineering-platform/web build",
     "test:browser": "playwright test",
     "db:migrate": "pnpm --filter @engineering-platform/database migrate",
