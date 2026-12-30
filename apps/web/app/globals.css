@@ -49,3 +49,7 @@
   .site-nav { order: 3; width: 100%; }
 }
 @media (max-width: 360px) { .filters { grid-template-columns: 1fr; } }
+
+.editor-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem 1rem; flex-wrap: wrap; padding-block: 1rem; }
+.editor-heading h1 { font-size: 1.35rem; font-weight: 780; overflow-wrap: anywhere; }
+.editor-mount { min-width: 0; width: 100%; }

@@ -7,6 +7,7 @@ import { Button, Notice } from '@engineering-platform/design-system';
 import type { ProjectDocument } from '@engineering-platform/project-schema';
 import { api, message, projectLabels, type Listing, type Project, type Revision } from '../lib/api';
 import { useSession } from './shell';
+import { editorHref, editorNames, supportsEditor, type EditorKind } from '../engineering-workspaces/editors';
 
 export function ProjectSettings({ id }: { id: string }) {
   const router = useRouter();
@@ -69,6 +70,10 @@ export function ProjectSettings({ id }: { id: string }) {
       {editor && <Button tone="secondary" disabled={busy} onClick={() => void act(() => download(project.currentRevision))}>Export project JSON</Button>}
     </header>
     {error && <Notice error>{error}</Notice>}{status && <Notice>{status}</Notice>}
+    <div className="actions" aria-label="Project editors">
+      {(Object.keys(editorNames) as EditorKind[]).filter(kind => supportsEditor(project.projectType, kind)).map(kind =>
+        <Link key={kind} className="button" href={editorHref(project.id, kind)}>Open {editorNames[kind]}</Link>)}
+    </div>
     <div className="project-details">
       <section className="card stack"><h2>Project details</h2>
         {owner ? <form className="stack" key={project.id} onSubmit={saveMetadata}>

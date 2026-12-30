@@ -2,3 +2,7 @@ packages:
   - apps/*
   - packages/*
   - modules/*
+overrides:
+  next: 16.5.3
+  react: 19.2.7
+  react-dom: 19.2.7
