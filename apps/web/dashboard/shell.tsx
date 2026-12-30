@@ -49,6 +49,9 @@ export function StudioShell({ children }: { children: ReactNode }) {
       <nav className="row" aria-label="Workspace">
         <Link href="/dashboard" aria-current={path === '/dashboard' ? 'page' : undefined}>Dashboard</Link>
         <Link href="/projects" aria-current={path.startsWith('/projects') || path.startsWith('/workspace/') ? 'page' : undefined}>Projects</Link>
+        <Link href="/edu/classrooms" aria-current={path.startsWith('/edu/') ? 'page' : undefined}>Classrooms</Link>
+        <Link href="/ai" aria-current={path === '/ai' ? 'page' : undefined}>AI assistant</Link>
+        <Link href="/notifications" aria-current={path === '/notifications' ? 'page' : undefined}>Notifications</Link>
         <Link href="/settings/account" aria-current={path === '/settings/account' ? 'page' : undefined}>Account</Link>
       </nav>
       <Button tone="secondary" onClick={signOut} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</Button>

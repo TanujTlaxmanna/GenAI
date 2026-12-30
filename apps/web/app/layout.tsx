@@ -13,7 +13,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <header className="site-header"><div className="wrap topbar">
       <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" />GenAI <span className="brand-detail">Engineering</span></Link>
       <nav className="site-nav" aria-label="Main">
-        <Link href="/product">Product</Link><Link href="/features">Features</Link><Link href="/templates">Templates</Link><Link href="/docs">Docs</Link>
+        <Link href="/product">Product</Link><Link href="/features">Features</Link><Link href="/community">Community</Link><Link href="/learn">Learn</Link><Link href="/docs">Docs</Link>
       </nav>
       <div className="topbar-actions"><ThemeToggle /><Link className="button" href="/dashboard">Open workspace <span aria-hidden="true">↗</span></Link></div>
     </div></header>

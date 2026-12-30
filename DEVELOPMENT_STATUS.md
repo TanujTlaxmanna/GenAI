@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-Checkpoint 1 Gate 1 integration approved and merged. `integration` contains the Person 1, Person 2 and Person 3 foundations and the combined-editor follow-up at `dbad9fc`. The light/dark design refresh is in final Checkpoint 1 review. Checkpoint 2 requires explicit team authorization after the final test.
+Checkpoint 2 is in workstream review. The approved Gate 1 baseline on `integration` includes the combined editors and final light/dark refresh at `4a0405c`. Person 3's Checkpoint 2 review takes place on `feature/person3-platform`. Person 1's review remains on [PR #9](https://github.com/TanujTlaxmanna/GenAI/pull/9).
 
 | Owner | Checkpoint 1 outcome |
 | --- | --- |
@@ -16,10 +16,10 @@ Checkpoint 1 Gate 1 integration approved and merged. `integration` contains the 
 - The merged platform hosts both editors. The save API preserves other sections, rejects stale writes and restores both sections together. The combined-project flow passed automated PostgreSQL/Chrome verification and the user's local walkthrough. [Gate 1 PR checks](https://github.com/TanujTlaxmanna/GenAI/actions/runs/52762297632) · [Post-merge integration CI](https://github.com/TanujTlaxmanna/GenAI/actions/runs/52764537923)
 - The final appearance review covers the public site, accounts, dashboard, projects and both engineering editors. [Final test checklist](docs/testing/checkpoint-1-final.md)
 
-## Open items and Checkpoint 2 preparation
+## Person 3 Checkpoint 2 and Gate 2
 
-- Review the refreshed UI in light and dark, verify the combined-project flow once more and approve any appearance follow-up before integrating it.
-- Keep one shared pnpm workspace and lockfile. Rebase each workstream from the approved integration baseline and keep changes on its assigned branch.
-- Coordinate project, asset, electronics-to-CAD and AI interfaces with the assigned owners before implementing dependent Checkpoint 2 features. Reconcile the separate product master prompt when it is available.
-- Current reference behavior uses explicit saves and JSON asset storage. Debounced client autosave and live S3 provider verification remain open. No new community, AI, classroom, hardware or advanced simulation features have begun.
-- Enable branch protection on main and integration once the team has independent GitHub reviewer access. The repository currently has one direct write-capable account.
+- Person 3 added gallery publishing and creator profiles, project ACL management, classrooms and assignments, a notification inbox, and a provider-backed engineering assistant. See the [platform API](docs/api/platform-checkpoint-2.md) and [test plan and limitations](docs/testing/checkpoint-2-person3.md).
+- Latest integrated Checkpoint 1 commit for this workstream is `4a0405c`. The Person 3 implementation review targets `integration` from `feature/person3-platform`.
+- Gate 2 requires all three checkpoint reports, successful CI, team review, and explicit authorization. Verify combined saving, opening, editing, sharing and restoring together. Confirm the CAD and electronics AI proposal shapes with their module owners.
+- Live AI provider validation and production identity, child-safety and storage checks remain deployment dependencies. The separate product master prompt remains unavailable for reconciliation.
+- Keep branch protection and reviewer access tracked for `main` and `integration`. Checkpoint 3 starts after Gate 2 approval.

@@ -4,7 +4,7 @@ import { assetRef, documentEnvelope, projectType, sections } from '@engineering-
 export const errorCodes = [
   'INVALID_PARAMETERS', 'UNAUTHENTICATED', 'FORBIDDEN', 'NOT_FOUND', 'REVISION_CONFLICT',
   'PAYLOAD_TOO_LARGE', 'VERSION_MISMATCH', 'UNSUPPORTED_OPERATION', 'EVALUATION_FAILURE',
-  'RESOURCE_LIMIT', 'FEATURE_UNAVAILABLE', 'INTERNAL_ERROR',
+  'SCHEMA_VALIDATION_FAILED', 'RESOURCE_LIMIT', 'FEATURE_UNAVAILABLE', 'INTERNAL_ERROR',
 ] as const;
 export type ErrorCode = typeof errorCodes[number];
 export type ErrorResponse = { error: { code: ErrorCode; message: string; requestId: string; details?: unknown } };
@@ -19,7 +19,7 @@ export const registerBody = z.strictObject({
   ageBand: z.enum(['under18', '18plus']),
 });
 export const loginBody = z.strictObject({ email, password: z.string().min(1).max(128) });
-export const profilePatch = z.strictObject({ displayName });
+export const profilePatch = z.strictObject({ displayName, publicProfile: z.boolean().optional() });
 export const createProject = z.strictObject({
   title, projectType, description: z.string().trim().max(2000).optional(),
   document: documentEnvelope.optional(),

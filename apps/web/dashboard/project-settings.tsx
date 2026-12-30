@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Button, Notice } from '@engineering-platform/design-system';
 import type { ProjectDocument } from '@engineering-platform/project-schema';
 import { api, message, projectLabels, type Listing, type Project, type Revision } from '../lib/api';
+import { Sharing } from '../community/sharing';
 import { useSession } from './shell';
 import { editorHref, editorNames, supportsEditor, type EditorKind } from '../engineering-workspaces/editors';
 
@@ -119,5 +120,6 @@ export function ProjectSettings({ id }: { id: string }) {
         })}>Load older revisions</Button>}
       </section>
     </div>
+    {owner && <Sharing project={project} onRevisionConflict={() => retry(value => value + 1)} />}
   </div>;
 }
