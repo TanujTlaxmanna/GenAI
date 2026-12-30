@@ -15,7 +15,9 @@
     "next": "16.5.3",
     "react": "19.2.7",
     "react-dom": "19.2.7",
-    "zod": "4.3.6"
+    "zod": "4.3.6",
+    "@engineering-platform/cad-3d": "workspace:*",
+    "@engineering-platform/electronics": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^19",

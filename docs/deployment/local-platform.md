@@ -17,7 +17,7 @@ The Checkpoint 1 API accepts JSON asset payloads up to 2 MB. A signed upload goe
 
 ## Verify
 
-Run `pnpm typecheck`, `pnpm test`, and `pnpm build`. For Chromium browser tests, run `pnpm exec playwright install chromium`, then `pnpm test:browser`. Set `PLATFORM_BROWSER_CHANNEL=msedge` to use an installed Edge, or set `PLATFORM_PREVIEW_BUILT=1` and build with `API_INTERNAL_URL=http://127.0.0.1:4115` to test the optimized bundle. Tests run migrations in PostgreSQL via PGlite by default. To repeat against a disposable PostgreSQL service, set `TEST_DATABASE_URL` before testing. CI uses a fresh PostgreSQL 16 service.
+Run `pnpm typecheck`, `pnpm test`, and `pnpm build`. For Chromium browser tests, run `pnpm exec playwright install chromium`, then `pnpm test:browser`. Set `PLATFORM_BROWSER_CHANNEL=msedge` to use an installed Edge, or set `PLATFORM_PREVIEW_BUILT=1` and build with `API_INTERNAL_URL=http://127.0.0.1:4125` to test the optimized bundle. Tests run migrations in PostgreSQL via PGlite by default. To repeat against a disposable PostgreSQL service, set `TEST_DATABASE_URL` before testing. CI uses a fresh PostgreSQL 16 service.
 
 `GET /health/live` checks the API process. `GET /health/ready` checks the database schema and the bucket if configured. `GET /api/v1/openapi.json` describes the routes implemented in this checkpoint. Status and errors include an opaque request ID. Logs omit request bodies and session headers.
 
