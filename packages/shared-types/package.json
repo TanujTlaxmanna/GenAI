@@ -1,0 +1,6 @@
+{
+  "name": "@engineering-platform/shared-types",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts"
+}

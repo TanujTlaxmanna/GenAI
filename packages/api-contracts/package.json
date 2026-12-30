@@ -1,0 +1,10 @@
+{
+  "name": "@engineering-platform/api-contracts",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@engineering-platform/project-schema": "workspace:*",
+    "zod": "4.3.6"
+  }
+}

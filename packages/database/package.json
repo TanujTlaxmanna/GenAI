@@ -1,0 +1,21 @@
+{
+  "name": "@engineering-platform/database",
+  "private": true,
+  "type": "module",
+  "exports": "./schema.ts",
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "migrate": "tsx --env-file-if-exists=../../.env migrate.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@engineering-platform/project-schema": "workspace:*",
+    "drizzle-orm": "0.45.1",
+    "pg": "^8.17.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8",
+    "drizzle-kit": "0.31.9",
+    "tsx": "4.21.0"
+  }
+}
